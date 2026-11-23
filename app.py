@@ -160,7 +160,6 @@ def format_tier_list(data: List[Dict], tier_type: str) -> str:
 
 # App Header
 st.title("🎴 Takara Luck Tier List")
-st.caption("Live Gacha Pull Luck for the Group Chat")
 
 players = load_players()
 

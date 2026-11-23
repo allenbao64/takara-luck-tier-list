@@ -1,5 +1,6 @@
 import streamlit as st
 import datetime
+from zoneinfo import ZoneInfo
 import json
 import os
 import re
@@ -11,12 +12,13 @@ from typing import Dict, List, Optional, Tuple
 # Page configuration
 st.set_page_config(
     page_title="Takara Luck Tier List",
-    page_icon="👑",
+    page_icon="🎴",
     layout="centered",
     initial_sidebar_state="collapsed",
 )
 
 CONFIG_FILE = os.path.join(os.path.dirname(__file__), "players.json")
+TORONTO_TZ = ZoneInfo("America/Toronto")
 
 CROWN_TIERS = [
     ("WTF LUCK (0.20%+)", 0.20, float("inf")),
@@ -33,6 +35,21 @@ THREE_STAR_TIERS = [
     ("MID LUCK (0.40%-0.45%)", 0.40, 0.46),
     ("ASS LUCK (0.00%-0.39%)", 0.00, 0.40),
 ]
+
+
+def load_players() -> Dict[str, str]:
+    if os.path.exists(CONFIG_FILE):
+        try:
+            with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return {}
+    return {}
+
+
+def save_players(players_dict: Dict[str, str]) -> None:
+    with open(CONFIG_FILE, "w", encoding="utf-8") as f:
+        json.dump(players_dict, f, indent=2, ensure_ascii=False)
 
 
 def extract_player_id(identifier: str) -> str:
@@ -85,7 +102,7 @@ def fetch_stats(player_id: str) -> Tuple[Optional[float], Optional[int], Optiona
 def get_all_player_data(players_dict: Dict[str, str]) -> Tuple[List[Dict], str]:
     results = []
     progress_bar = st.progress(0, text="Fetching live stats from Takara Cards...")
-    total = len(players_dict)
+    total = len(players_dict) if players_dict else 1
 
     for i, (name, raw_id) in enumerate(players_dict.items()):
         pid = extract_player_id(raw_id)
@@ -103,13 +120,13 @@ def get_all_player_data(players_dict: Dict[str, str]) -> Tuple[List[Dict], str]:
         time.sleep(0.15)
 
     progress_bar.empty()
-    now = datetime.datetime.now()
-    month_name = now.strftime("%b").lower()
-    updated_str = f"{month_name} {now.day} {now.year} at {now.strftime('%I:%M %p')}"
+    now_toronto = datetime.datetime.now(TORONTO_TZ)
+    month_name = now_toronto.strftime("%b").lower()
+    updated_str = f"{month_name} {now_toronto.day} {now_toronto.year} at {now_toronto.strftime('%I:%M %p')} ET"
     return results, updated_str
 
 
-def format_tier_list(data: List[Dict], tier_type: str, date_str: str) -> str:
+def format_tier_list(data: List[Dict], tier_type: str) -> str:
     tiers = CROWN_TIERS if tier_type == "crown" else THREE_STAR_TIERS
     pct_key = "crown_pct" if tier_type == "crown" else "star3_pct"
     header_name = "CROWN LUCK TIER LIST" if tier_type == "crown" else "3-STAR LUCK TIER LIST"
@@ -131,7 +148,7 @@ def format_tier_list(data: List[Dict], tier_type: str, date_str: str) -> str:
     for name in tier_groups:
         tier_groups[name].sort(key=lambda x: (-x[1], x[0]))
 
-    lines = [f"{header_name} (updated: {date_str})", ""]
+    lines = [header_name, ""]
     for name, _, _ in tiers:
         lines.append(name)
         for player_name, pct in tier_groups[name]:
@@ -141,16 +158,11 @@ def format_tier_list(data: List[Dict], tier_type: str, date_str: str) -> str:
     return "\n".join(lines).rstrip()
 
 
-# Main UI
+# App Header
 st.title("🎴 Takara Luck Tier List")
 st.caption("Live Gacha Pull Luck for the Group Chat")
 
-if not os.path.exists(CONFIG_FILE):
-    st.error(f"Configuration file `{CONFIG_FILE}` not found.")
-    st.stop()
-
-with open(CONFIG_FILE, "r", encoding="utf-8") as f:
-    players = json.load(f)
+players = load_players()
 
 # Controls row
 col1, col2 = st.columns([3, 1])
@@ -164,12 +176,54 @@ data, updated_time = get_all_player_data(players)
 with col1:
     st.markdown(f"**Last updated:** `{updated_time}`")
 
+# Main Tier Lists
 tab1, tab2 = st.tabs(["👑 Crown Luck", "★★★ 3-Star Luck"])
 
 with tab1:
-    crown_text = format_tier_list(data, "crown", updated_time.split(" at ")[0])
+    crown_text = format_tier_list(data, "crown")
     st.code(crown_text, language="text")
 
 with tab2:
-    star3_text = format_tier_list(data, "3star", updated_time.split(" at ")[0])
+    star3_text = format_tier_list(data, "3star")
     st.code(star3_text, language="text")
+
+# Player Management Section
+st.write("---")
+with st.expander("⚙️ Manage Players List (Add / Edit / Remove)"):
+    st.write("Modify the player roster below. You can paste either the full Takara profile URL or just the player UUID.")
+    
+    # Render editable table using data_editor
+    table_data = [
+        {"Name": name, "Profile URL or ID": pid}
+        for name, pid in players.items()
+    ]
+    
+    edited_data = st.data_editor(
+        table_data,
+        num_rows="dynamic",
+        use_container_width=True,
+        column_config={
+            "Name": st.column_config.TextColumn("Player Name", required=True),
+            "Profile URL or ID": st.column_config.TextColumn(
+                "Takara URL or Player UUID",
+                required=True,
+                help="Paste the full URL (e.g. https://www.takara-cards.me/joueur/<id>/stats) or raw UUID"
+            ),
+        },
+        key="player_editor"
+    )
+
+    if st.button("💾 Save Changes", type="primary"):
+        new_players = {}
+        for row in edited_data:
+            name = (row.get("Name") or "").strip()
+            raw_id = (row.get("Profile URL or ID") or "").strip()
+            if name and raw_id:
+                clean_id = extract_player_id(raw_id)
+                new_players[name] = clean_id
+
+        save_players(new_players)
+        st.cache_data.clear()
+        st.success("Player roster updated successfully!")
+        time.sleep(1)
+        st.rerun()

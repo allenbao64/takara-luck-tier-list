@@ -4,9 +4,9 @@ from zoneinfo import ZoneInfo
 import json
 import os
 import re
-import time
 import urllib.request
 import urllib.error
+from concurrent.futures import ThreadPoolExecutor
 from typing import Dict, List, Optional, Tuple
 
 # Page configuration
@@ -18,6 +18,7 @@ st.set_page_config(
 )
 
 CONFIG_FILE = os.path.join(os.path.dirname(__file__), "players.json")
+CACHE_FILE = os.path.join(os.path.dirname(__file__), "cached_stats.json")
 TORONTO_TZ = ZoneInfo("America/Toronto")
 
 CROWN_TIERS = [
@@ -52,6 +53,26 @@ def save_players(players_dict: Dict[str, str]) -> None:
         json.dump(players_dict, f, indent=2, ensure_ascii=False)
 
 
+def load_cached_stats() -> Tuple[List[Dict], str]:
+    """Loads previously saved stats so the page loads instantly with zero wait."""
+    if os.path.exists(CACHE_FILE):
+        try:
+            with open(CACHE_FILE, "r", encoding="utf-8") as f:
+                obj = json.load(f)
+                return obj.get("data", []), obj.get("updated_time", "Unknown")
+        except Exception:
+            pass
+    return [], "Never (Click Refresh)"
+
+
+def save_cached_stats(data: List[Dict], updated_time: str) -> None:
+    try:
+        with open(CACHE_FILE, "w", encoding="utf-8") as f:
+            json.dump({"updated_time": updated_time, "data": data}, f, indent=2, ensure_ascii=False)
+    except Exception:
+        pass
+
+
 def extract_player_id(identifier: str) -> str:
     match = re.search(
         r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
@@ -60,8 +81,13 @@ def extract_player_id(identifier: str) -> str:
     return match.group(0) if match else identifier.strip()
 
 
-def fetch_stats(player_id: str) -> Tuple[Optional[float], Optional[int], Optional[float], Optional[int]]:
-    url = f"https://www.takara-cards.me/joueur/{player_id}/stats"
+def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
+    name, raw_id = name_and_raw_id
+    pid = extract_player_id(raw_id)
+    if not pid or "PASTE_PLAYER_ID" in pid:
+        return {"name": name, "crown_pct": None, "star3_pct": None}
+
+    url = f"https://www.takara-cards.me/joueur/{pid}/stats"
     req = urllib.request.Request(
         url,
         headers={
@@ -73,56 +99,58 @@ def fetch_stats(player_id: str) -> Tuple[Optional[float], Optional[int], Optiona
     )
 
     try:
-        with urllib.request.urlopen(req, timeout=12) as resp:
+        with urllib.request.urlopen(req, timeout=10) as resp:
             html = resp.read().decode("utf-8", errors="replace")
     except Exception:
-        return None, None, None, None
+        return {"name": name, "crown_pct": None, "star3_pct": None}
 
     idx = html.rfind("Cartes tirées par rareté")
     search_area = html[idx:] if idx != -1 else html
 
     # Crown stats
-    crown_pct, crown_count = None, None
+    c_pct, c_count = None, None
     m_crown = re.search(r"Couronne.*?(\d+)\s*\(([0-9]+[,\.][0-9]+)\s*%\)", search_area, re.DOTALL)
     if m_crown:
-        crown_count = int(m_crown.group(1))
-        crown_pct = float(m_crown.group(2).replace(",", "."))
+        c_count = int(m_crown.group(1))
+        c_pct = float(m_crown.group(2).replace(",", "."))
 
     # 3-star stats
-    star3_pct, star3_count = None, None
+    s_pct, s_count = None, None
     m_star = re.search(r"★★★.*?(\d+)\s*\(([0-9]+[,\.][0-9]+)\s*%\)", search_area, re.DOTALL)
     if m_star:
-        star3_count = int(m_star.group(1))
-        star3_pct = float(m_star.group(2).replace(",", "."))
+        s_count = int(m_star.group(1))
+        s_pct = float(m_star.group(2).replace(",", "."))
 
-    return crown_pct, crown_count, star3_pct, star3_count
+    return {
+        "name": name,
+        "crown_pct": c_pct,
+        "crown_count": c_count,
+        "star3_pct": s_pct,
+        "star3_count": s_count,
+    }
 
 
-@st.cache_data(ttl=900, show_spinner=False)
-def get_all_player_data(players_dict: Dict[str, str]) -> Tuple[List[Dict], str]:
+def refresh_live_stats(players_dict: Dict[str, str]) -> Tuple[List[Dict], str]:
+    """Fetches stats in parallel (takes ~2 seconds for 20 players) with live progress bar."""
+    items = list(players_dict.items())
+    total = len(items) if items else 1
     results = []
-    progress_bar = st.progress(0, text="Fetching live stats from Takara Cards...")
-    total = len(players_dict) if players_dict else 1
 
-    for i, (name, raw_id) in enumerate(players_dict.items()):
-        pid = extract_player_id(raw_id)
-        if pid and "PASTE_PLAYER_ID" not in pid:
-            c_pct, c_count, s_pct, s_count = fetch_stats(pid)
-            if c_pct is not None or s_pct is not None:
-                results.append({
-                    "name": name,
-                    "crown_pct": c_pct,
-                    "crown_count": c_count,
-                    "star3_pct": s_pct,
-                    "star3_count": s_count,
-                })
-        progress_bar.progress((i + 1) / total, text=f"Fetched {name} ({i + 1}/{total})")
-        time.sleep(0.15)
+    progress_bar = st.progress(0, text="Connecting to Takara Cards...")
+    
+    # Run 5 concurrent threads
+    with ThreadPoolExecutor(max_workers=5) as executor:
+        for idx, res in enumerate(executor.map(fetch_single_player, items)):
+            if res.get("crown_pct") is not None or res.get("star3_pct") is not None:
+                results.append(res)
+            progress_bar.progress((idx + 1) / total, text=f"Refreshing {res['name']} ({idx + 1}/{total})...")
 
     progress_bar.empty()
     now_toronto = datetime.datetime.now(TORONTO_TZ)
     month_name = now_toronto.strftime("%b").lower()
     updated_str = f"{month_name} {now_toronto.day} {now_toronto.year} at {now_toronto.strftime('%I:%M %p')} ET"
+    
+    save_cached_stats(results, updated_str)
     return results, updated_str
 
 
@@ -158,32 +186,49 @@ def format_tier_list(data: List[Dict], tier_type: str) -> str:
     return "\n".join(lines).rstrip()
 
 
-# App Header
+# Main UI
 st.title("🎴 Takara Luck Tier List")
+st.caption("Live Gacha Pull Luck for the Group Chat")
 
 players = load_players()
+
+# Initialize session state with cached data on startup
+if "player_data" not in st.session_state or "last_updated" not in st.session_state:
+    cached_data, cached_time = load_cached_stats()
+    st.session_state.player_data = cached_data
+    st.session_state.last_updated = cached_time
 
 # Controls row
 col1, col2 = st.columns([3, 1])
 with col2:
     if st.button("🔄 Refresh Data", use_container_width=True):
-        st.cache_data.clear()
+        new_data, new_time = refresh_live_stats(players)
+        st.session_state.player_data = new_data
+        st.session_state.last_updated = new_time
         st.rerun()
 
-data, updated_time = get_all_player_data(players)
-
 with col1:
-    st.markdown(f"**Last updated:** `{updated_time}`")
+    st.markdown(f"**Last updated:** `{st.session_state.last_updated}`")
+
+# If no data exists at all (e.g. first time before any cache), offer one-click fetch
+if not st.session_state.player_data:
+    st.info("No stats cached yet. Click below to fetch the initial data.")
+    if st.button("Fetch Initial Stats", type="primary"):
+        new_data, new_time = refresh_live_stats(players)
+        st.session_state.player_data = new_data
+        st.session_state.last_updated = new_time
+        st.rerun()
+    st.stop()
 
 # Main Tier Lists
 tab1, tab2 = st.tabs(["👑 Crown Luck", "★★★ 3-Star Luck"])
 
 with tab1:
-    crown_text = format_tier_list(data, "crown")
+    crown_text = format_tier_list(st.session_state.player_data, "crown")
     st.code(crown_text, language="text")
 
 with tab2:
-    star3_text = format_tier_list(data, "3star")
+    star3_text = format_tier_list(st.session_state.player_data, "3star")
     st.code(star3_text, language="text")
 
 # Player Management Section
@@ -191,7 +236,6 @@ st.write("---")
 with st.expander("⚙️ Manage Players List (Add / Edit / Remove)"):
     st.write("Modify the player roster below. You can paste either the full Takara profile URL or just the player UUID.")
     
-    # Render editable table using data_editor
     table_data = [
         {"Name": name, "Profile URL or ID": pid}
         for name, pid in players.items()
@@ -222,7 +266,9 @@ with st.expander("⚙️ Manage Players List (Add / Edit / Remove)"):
                 new_players[name] = clean_id
 
         save_players(new_players)
-        st.cache_data.clear()
+        # Refresh data for new roster
+        new_data, new_time = refresh_live_stats(new_players)
+        st.session_state.player_data = new_data
+        st.session_state.last_updated = new_time
         st.success("Player roster updated successfully!")
-        time.sleep(1)
         st.rerun()

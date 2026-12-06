@@ -21,32 +21,33 @@ CONFIG_FILE = os.path.join(os.path.dirname(__file__), "players.json")
 CACHE_FILE = os.path.join(os.path.dirname(__file__), "cached_stats.json")
 TORONTO_TZ = ZoneInfo("America/Toronto")
 
-# Tiers centered around Takara Cards' real site-wide medians:
-# - Crown median: 0.10% (1 every ~197 boosters)
+# Tiers with MID LUCK centered around Takara Cards' real site-wide medians
+# and remaining tiers spread out evenly:
+# - Crown median: 0.10% -> MID centered at 0.09%-0.11%, step 0.03%
 CROWN_TIERS = [
-    ("WTF LUCK (0.16%+)", 0.16, float("inf")),
-    ("GOD LUCK (0.13%-0.15%)", 0.13, 0.16),
-    ("GOOD LUCK (0.11%-0.12%)", 0.11, 0.13),
-    ("MID LUCK (0.08%-0.10%)", 0.08, 0.11),
-    ("ASS LUCK (0.00%-0.07%)", 0.00, 0.08),
+    ("WTF LUCK (0.18%+)", 0.18, float("inf")),
+    ("GOD LUCK (0.15%-0.17%)", 0.15, 0.18),
+    ("GOOD LUCK (0.12%-0.14%)", 0.12, 0.15),
+    ("MID LUCK (0.09%-0.11%)", 0.09, 0.12),
+    ("ASS LUCK (0.00%-0.08%)", 0.00, 0.09),
 ]
 
-# - 3-Star median: 0.47% (1 every ~42 boosters)
+# - 3-Star median: 0.47% -> MID centered at 0.45%-0.49%, step 0.05%
 THREE_STAR_TIERS = [
-    ("WTF LUCK (0.58%+)", 0.58, float("inf")),
-    ("GOD LUCK (0.53%-0.57%)", 0.53, 0.58),
-    ("GOOD LUCK (0.49%-0.52%)", 0.49, 0.53),
-    ("MID LUCK (0.45%-0.48%)", 0.45, 0.49),
+    ("WTF LUCK (0.60%+)", 0.60, float("inf")),
+    ("GOD LUCK (0.55%-0.59%)", 0.55, 0.60),
+    ("GOOD LUCK (0.50%-0.54%)", 0.50, 0.55),
+    ("MID LUCK (0.45%-0.49%)", 0.45, 0.50),
     ("ASS LUCK (0.00%-0.44%)", 0.00, 0.45),
 ]
 
-# - Alt median: 1 every 191 boosters (lower = luckier)
+# - Alt median: 191 boosters -> MID centered at 176-205, step 30 boosters (lower = luckier)
 ALT_TIERS = [
-    ("WTF LUCK (≤120 boosters)", 0, 121),
-    ("GOD LUCK (121-150 boosters)", 121, 151),
-    ("GOOD LUCK (151-175 boosters)", 151, 176),
-    ("MID LUCK (176-210 boosters)", 176, 211),
-    ("ASS LUCK (211+ boosters)", 211, float("inf")),
+    ("WTF LUCK (≤115 boosters)", 0, 116),
+    ("GOD LUCK (116-145 boosters)", 116, 146),
+    ("GOOD LUCK (146-175 boosters)", 146, 176),
+    ("MID LUCK (176-205 boosters)", 176, 206),
+    ("ASS LUCK (206+ boosters)", 206, float("inf")),
 ]
 
 

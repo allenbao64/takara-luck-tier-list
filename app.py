@@ -680,8 +680,6 @@ def render_leaderboard_card(
 
 
 # Main UI
-st.markdown('<div class="hero-title">🎴 Takara Luck Tier List</div>', unsafe_allow_html=True)
-
 players = load_players()
 
 if "player_data" not in st.session_state or "last_updated" not in st.session_state:
@@ -689,14 +687,16 @@ if "player_data" not in st.session_state or "last_updated" not in st.session_sta
     st.session_state.player_data = cached_data
     st.session_state.last_updated = cached_time
 
-# Controls row
-col1, col2 = st.columns([4, 1])
-with col1:
+# Header + top-right controls row
+h_title, h_updated, h_btn = st.columns([5, 3, 1.4], vertical_alignment="center")
+with h_title:
+    st.markdown('<div class="hero-title" style="margin-bottom:0;">🎴 Takara Luck Tier List</div>', unsafe_allow_html=True)
+with h_updated:
     st.markdown(
-        f'<div class="updated-pill">🕒 Last updated: <b>{html_lib.escape(st.session_state.last_updated)}</b></div>',
+        f'<div style="text-align:right;"><span class="updated-pill">🕒 Last updated: <b>{html_lib.escape(st.session_state.last_updated)}</b></span></div>',
         unsafe_allow_html=True,
     )
-with col2:
+with h_btn:
     if st.button("🔄 Refresh Data", use_container_width=True, type="primary"):
         new_data, new_time = refresh_live_stats(players)
         st.session_state.player_data = new_data

@@ -24,7 +24,7 @@ st.markdown(
         .block-container {
             max-width: 1320px;
             margin: 0 auto;
-            padding-top: 2rem;
+            padding-top: 3.75rem;
             padding-bottom: 3rem;
         }
         .hero-title {

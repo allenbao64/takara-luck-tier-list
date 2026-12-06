@@ -17,6 +17,18 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+st.markdown(
+    """
+    <style>
+        .block-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 CONFIG_FILE = os.path.join(os.path.dirname(__file__), "players.json")
 CACHE_FILE = os.path.join(os.path.dirname(__file__), "cached_stats.json")
 TORONTO_TZ = ZoneInfo("America/Toronto")

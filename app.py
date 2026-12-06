@@ -131,6 +131,24 @@ st.markdown(
             font-style: italic;
             padding-left: 0.35rem;
         }
+        .lb-scroll {
+            max-height: 295px;
+            overflow-y: auto;
+            padding-right: 0.25rem;
+        }
+        .lb-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .lb-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .lb-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+        }
+        .lb-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
         .players-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -672,7 +690,7 @@ def render_leaderboard_card(
         f'<div class="takara-card">'
         f'<div class="card-header"{header_style}>{html_lib.escape(title)}</div>'
         f'{sub_html}'
-        f'{"".join(rows_html)}'
+        f'<div class="lb-scroll">{"".join(rows_html)}</div>'
         f'</div>'
     )
     st.markdown(card_html, unsafe_allow_html=True)
@@ -758,133 +776,100 @@ with tab_luck:
         )
 
 with tab_stats:
-    sub_all, sub_prog, sub_mkt = st.tabs(["📋 All Stats", "📦 Progression", "💰 Market & Trades"])
+    s1, s2, s3 = st.columns(3, gap="medium")
 
-    with sub_all:
-        overview_rows = []
-        for p in data:
-            overview_rows.append({
-                "Player": p["name"],
-                "Boosters": p.get("boosters_opened"),
-                "Series": p.get("series_completed", 0),
-                "Solitaire": p.get("solitaire_record") or "-",
-                "Trades": p.get("trades"),
-                "Cards Sold": p.get("cards_sold"),
-                "Best Sale (K)": p.get("best_sale"),
-                "Auctions Won": p.get("auctions_won"),
-            })
-        overview_rows.sort(key=lambda r: -(r["Boosters"] or 0))
-        st.dataframe(
-            overview_rows,
-            use_container_width=True,
-            hide_index=True,
-            height=(len(overview_rows) + 1) * 35 + 3,
-            column_config={
-                "Boosters": st.column_config.NumberColumn(format="%d"),
-                "Series": st.column_config.NumberColumn(format="%d"),
-                "Trades": st.column_config.NumberColumn(format="%d"),
-                "Cards Sold": st.column_config.NumberColumn(format="%d"),
-                "Best Sale (K)": st.column_config.NumberColumn(format="%d"),
-                "Auctions Won": st.column_config.NumberColumn(format="%d"),
-            },
+    with s1:
+        b_rows = sorted(
+            [(p["name"], p.get("boosters_opened")) for p in data if p.get("boosters_opened") is not None],
+            key=lambda x: (-x[1], x[0]),
+        )
+        render_leaderboard_card(
+            "📦 Boosters Opened",
+            "",
+            [(n, f"{v:,}", True) for n, v in b_rows],
+            format_numeric_leaderboard(data, "boosters_opened", "BOOSTERS OPENED LEADERBOARD"),
         )
 
-    with sub_prog:
-        s1, s2, s3 = st.columns(3, gap="medium")
+    with s2:
+        ser_rows = sorted(
+            [(p["name"], p.get("series_completed")) for p in data if p.get("series_completed") is not None],
+            key=lambda x: (-x[1], x[0]),
+        )
+        render_leaderboard_card(
+            "📚 Series Completed",
+            "",
+            [(n, f"{v:,}", True) for n, v in ser_rows],
+            format_numeric_leaderboard(data, "series_completed", "SERIES COMPLETED LEADERBOARD"),
+        )
 
-        with s1:
-            b_rows = sorted(
-                [(p["name"], p.get("boosters_opened")) for p in data if p.get("boosters_opened") is not None],
-                key=lambda x: (-x[1], x[0]),
-            )
-            render_leaderboard_card(
-                "📦 Boosters Opened",
-                "",
-                [(n, f"{v:,}", True) for n, v in b_rows],
-                format_numeric_leaderboard(data, "boosters_opened", "BOOSTERS OPENED LEADERBOARD"),
-            )
+    with s3:
+        sol_rows = sorted(
+            [
+                (
+                    p["name"],
+                    p.get("solitaire_record") or "-",
+                    parse_solitaire_seconds(p.get("solitaire_record") or "-"),
+                )
+                for p in data
+            ],
+            key=lambda x: (x[2], x[0]),
+        )
+        render_leaderboard_card(
+            "🃏 Solitaire Record",
+            "",
+            [(n, rec if secs < 10**9 else "No record", secs < 10**9) for n, rec, secs in sol_rows],
+            format_solitaire_leaderboard(data),
+        )
 
-        with s2:
-            ser_rows = sorted(
-                [(p["name"], p.get("series_completed")) for p in data if p.get("series_completed") is not None],
-                key=lambda x: (-x[1], x[0]),
-            )
-            render_leaderboard_card(
-                "📚 Series Completed",
-                "",
-                [(n, f"{v:,}", True) for n, v in ser_rows],
-                format_numeric_leaderboard(data, "series_completed", "SERIES COMPLETED LEADERBOARD"),
-            )
+    t1, t2, t3, t4 = st.columns(4, gap="medium")
 
-        with s3:
-            sol_rows = sorted(
-                [
-                    (
-                        p["name"],
-                        p.get("solitaire_record") or "-",
-                        parse_solitaire_seconds(p.get("solitaire_record") or "-"),
-                    )
-                    for p in data
-                ],
-                key=lambda x: (x[2], x[0]),
-            )
-            render_leaderboard_card(
-                "🃏 Solitaire Record",
-                "",
-                [(n, rec if secs < 10**9 else "No record", secs < 10**9) for n, rec, secs in sol_rows],
-                format_solitaire_leaderboard(data),
-            )
+    with t1:
+        tr_rows = sorted(
+            [(p["name"], p.get("trades")) for p in data if p.get("trades") is not None],
+            key=lambda x: (-x[1], x[0]),
+        )
+        render_leaderboard_card(
+            "🤝 Trades",
+            "",
+            [(n, f"{v:,}", True) for n, v in tr_rows],
+            format_numeric_leaderboard(data, "trades", "TRADES LEADERBOARD"),
+        )
 
-    with sub_mkt:
-        t1, t2, t3, t4 = st.columns(4, gap="medium")
+    with t2:
+        cs_rows = sorted(
+            [(p["name"], p.get("cards_sold")) for p in data if p.get("cards_sold") is not None],
+            key=lambda x: (-x[1], x[0]),
+        )
+        render_leaderboard_card(
+            "🏷️ Cards Sold",
+            "",
+            [(n, f"{v:,}", True) for n, v in cs_rows],
+            format_numeric_leaderboard(data, "cards_sold", "CARDS SOLD LEADERBOARD"),
+        )
 
-        with t1:
-            tr_rows = sorted(
-                [(p["name"], p.get("trades")) for p in data if p.get("trades") is not None],
-                key=lambda x: (-x[1], x[0]),
-            )
-            render_leaderboard_card(
-                "🤝 Trades",
-                "",
-                [(n, f"{v:,}", True) for n, v in tr_rows],
-                format_numeric_leaderboard(data, "trades", "TRADES LEADERBOARD"),
-            )
+    with t3:
+        bs_rows = sorted(
+            [(p["name"], p.get("best_sale")) for p in data if p.get("best_sale") is not None],
+            key=lambda x: (-x[1], x[0]),
+        )
+        render_leaderboard_card(
+            "💰 Best Sale",
+            "",
+            [(n, f"{v:,} K" if v > 0 else "No sales", v > 0) for n, v in bs_rows],
+            format_numeric_leaderboard(data, "best_sale", "BEST SALE LEADERBOARD"),
+        )
 
-        with t2:
-            cs_rows = sorted(
-                [(p["name"], p.get("cards_sold")) for p in data if p.get("cards_sold") is not None],
-                key=lambda x: (-x[1], x[0]),
-            )
-            render_leaderboard_card(
-                "🏷️ Cards Sold",
-                "",
-                [(n, f"{v:,}", True) for n, v in cs_rows],
-                format_numeric_leaderboard(data, "cards_sold", "CARDS SOLD LEADERBOARD"),
-            )
-
-        with t3:
-            bs_rows = sorted(
-                [(p["name"], p.get("best_sale")) for p in data if p.get("best_sale") is not None],
-                key=lambda x: (-x[1], x[0]),
-            )
-            render_leaderboard_card(
-                "💰 Best Sale",
-                "",
-                [(n, f"{v:,} K" if v > 0 else "No sales", v > 0) for n, v in bs_rows],
-                format_numeric_leaderboard(data, "best_sale", "BEST SALE LEADERBOARD"),
-            )
-
-        with t4:
-            aw_rows = sorted(
-                [(p["name"], p.get("auctions_won")) for p in data if p.get("auctions_won") is not None],
-                key=lambda x: (-x[1], x[0]),
-            )
-            render_leaderboard_card(
-                "🔨 Auctions Won",
-                "",
-                [(n, f"{v:,}", True) for n, v in aw_rows],
-                format_numeric_leaderboard(data, "auctions_won", "AUCTIONS WON LEADERBOARD"),
-            )
+    with t4:
+        aw_rows = sorted(
+            [(p["name"], p.get("auctions_won")) for p in data if p.get("auctions_won") is not None],
+            key=lambda x: (-x[1], x[0]),
+        )
+        render_leaderboard_card(
+            "🔨 Auctions Won",
+            "",
+            [(n, f"{v:,}", True) for n, v in aw_rows],
+            format_numeric_leaderboard(data, "auctions_won", "AUCTIONS WON LEADERBOARD"),
+        )
 
 BADGE_STYLES = {
     "Bronze": ("🥉", "Bronze", "badge-bronze"),

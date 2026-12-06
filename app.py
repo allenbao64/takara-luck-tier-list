@@ -359,6 +359,9 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
     m_sol = re.search(r"<dt[^>]*>Record Solitaire</dt><dd[^>]*>([^<]+)</dd>", html)
     solitaire_record = m_sol.group(1).strip() if m_sol else "-"
 
+    m_mem = re.search(r"<dt[^>]*>Record Memory</dt><dd[^>]*>([^<]+)</dd>", html)
+    memory_record = m_mem.group(1).strip() if m_mem else "-"
+
     m_badge = re.search(r"Badge\s+([^<\"\\]+)", html)
     badge = m_badge.group(1).strip() if m_badge else None
 
@@ -396,6 +399,7 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
         "boosters_opened": boosters_opened,
         "series_completed": series_completed,
         "solitaire_record": solitaire_record,
+        "memory_record": memory_record,
         "trades": trades,
         "cards_sold": cards_sold,
         "best_sale": best_sale,
@@ -516,6 +520,29 @@ def parse_solitaire_seconds(record: str) -> int:
     if not mins and not secs:
         return 10**9
     return (int(mins.group(1)) * 60 if mins else 0) + (int(secs.group(1)) if secs else 0)
+
+
+MEMORY_DIFFICULTY_RANK = {
+    "légende": (0, "Legend"),
+    "maître": (1, "Master"),
+    "expert": (2, "Expert"),
+    "confirmé": (3, "Confirmed"),
+    "initié": (4, "Initiate"),
+    "débutant": (5, "Beginner"),
+}
+
+
+def parse_memory_record(record: str) -> Tuple[Tuple[int, int], str, bool]:
+    """Returns (sort_key, display_text, has_record) for Memory Record."""
+    if not record or record.strip() == "-":
+        return (99, 10**9), "No record", False
+    parts = [p.strip() for p in record.split(",", 1)]
+    time_part = parts[0]
+    diff_raw = parts[1].lower() if len(parts) > 1 else ""
+    diff_rank, diff_en = MEMORY_DIFFICULTY_RANK.get(diff_raw, (50, parts[1] if len(parts) > 1 else ""))
+    secs = parse_solitaire_seconds(time_part)
+    display = f"{time_part} · {diff_en}" if diff_en else time_part
+    return (diff_rank, secs), display, True
 
 
 def format_numeric_leaderboard(data: List[Dict], key: str, header_name: str) -> str:
@@ -723,8 +750,13 @@ if not st.session_state.player_data:
 
 data = st.session_state.player_data
 
-# Three main tabs: Pull Luck (4 columns), Player Stats (3 columns), and Players Directory
-tab_luck, tab_stats, tab_players = st.tabs(["🎲 Pull Luck", "📊 Player Stats", "👥 Players"])
+# Four main tabs: Pull Luck, Player Stats, Mini-Games, and Players Directory
+tab_luck, tab_stats, tab_games, tab_players = st.tabs([
+    "🎲 Pull Luck",
+    "📊 Player Stats",
+    "🎮 Mini-Games",
+    "👥 Players",
+])
 
 with tab_luck:
     c1, c2, c3, c4 = st.columns(4, gap="medium")
@@ -795,6 +827,59 @@ with tab_stats:
         )
 
     with s3:
+        tr_rows = sorted(
+            [(p["name"], p.get("trades")) for p in data if p.get("trades") is not None],
+            key=lambda x: (-x[1], x[0]),
+        )
+        render_leaderboard_card(
+            "🤝 Trades",
+            "",
+            [(n, f"{v:,}", True) for n, v in tr_rows],
+            format_numeric_leaderboard(data, "trades", "TRADES LEADERBOARD"),
+        )
+
+    t1, t2, t3 = st.columns(3, gap="medium")
+
+    with t1:
+        cs_rows = sorted(
+            [(p["name"], p.get("cards_sold")) for p in data if p.get("cards_sold") is not None],
+            key=lambda x: (-x[1], x[0]),
+        )
+        render_leaderboard_card(
+            "🏷️ Cards Sold",
+            "",
+            [(n, f"{v:,}", True) for n, v in cs_rows],
+            format_numeric_leaderboard(data, "cards_sold", "CARDS SOLD LEADERBOARD"),
+        )
+
+    with t2:
+        bs_rows = sorted(
+            [(p["name"], p.get("best_sale")) for p in data if p.get("best_sale") is not None],
+            key=lambda x: (-x[1], x[0]),
+        )
+        render_leaderboard_card(
+            "💰 Best Sale",
+            "",
+            [(n, f"{v:,} K" if v > 0 else "No sales", v > 0) for n, v in bs_rows],
+            format_numeric_leaderboard(data, "best_sale", "BEST SALE LEADERBOARD"),
+        )
+
+    with t3:
+        aw_rows = sorted(
+            [(p["name"], p.get("auctions_won")) for p in data if p.get("auctions_won") is not None],
+            key=lambda x: (-x[1], x[0]),
+        )
+        render_leaderboard_card(
+            "🔨 Auctions Won",
+            "",
+            [(n, f"{v:,}", True) for n, v in aw_rows],
+            format_numeric_leaderboard(data, "auctions_won", "AUCTIONS WON LEADERBOARD"),
+        )
+
+with tab_games:
+    g1, g2 = st.columns(2, gap="medium")
+
+    with g1:
         sol_rows = sorted(
             [
                 (
@@ -813,54 +898,19 @@ with tab_stats:
             format_solitaire_leaderboard(data),
         )
 
-    t1, t2, t3, t4 = st.columns(4, gap="medium")
-
-    with t1:
-        tr_rows = sorted(
-            [(p["name"], p.get("trades")) for p in data if p.get("trades") is not None],
-            key=lambda x: (-x[1], x[0]),
+    with g2:
+        mem_rows = sorted(
+            [
+                (p["name"], *parse_memory_record(p.get("memory_record") or "-"))
+                for p in data
+            ],
+            key=lambda x: (x[1], x[0]),
         )
         render_leaderboard_card(
-            "🤝 Trades",
+            "🧠 Memory Record",
             "",
-            [(n, f"{v:,}", True) for n, v in tr_rows],
-            format_numeric_leaderboard(data, "trades", "TRADES LEADERBOARD"),
-        )
-
-    with t2:
-        cs_rows = sorted(
-            [(p["name"], p.get("cards_sold")) for p in data if p.get("cards_sold") is not None],
-            key=lambda x: (-x[1], x[0]),
-        )
-        render_leaderboard_card(
-            "🏷️ Cards Sold",
+            [(n, disp, has_rec) for n, _, disp, has_rec in mem_rows],
             "",
-            [(n, f"{v:,}", True) for n, v in cs_rows],
-            format_numeric_leaderboard(data, "cards_sold", "CARDS SOLD LEADERBOARD"),
-        )
-
-    with t3:
-        bs_rows = sorted(
-            [(p["name"], p.get("best_sale")) for p in data if p.get("best_sale") is not None],
-            key=lambda x: (-x[1], x[0]),
-        )
-        render_leaderboard_card(
-            "💰 Best Sale",
-            "",
-            [(n, f"{v:,} K" if v > 0 else "No sales", v > 0) for n, v in bs_rows],
-            format_numeric_leaderboard(data, "best_sale", "BEST SALE LEADERBOARD"),
-        )
-
-    with t4:
-        aw_rows = sorted(
-            [(p["name"], p.get("auctions_won")) for p in data if p.get("auctions_won") is not None],
-            key=lambda x: (-x[1], x[0]),
-        )
-        render_leaderboard_card(
-            "🔨 Auctions Won",
-            "",
-            [(n, f"{v:,}", True) for n, v in aw_rows],
-            format_numeric_leaderboard(data, "auctions_won", "AUCTIONS WON LEADERBOARD"),
         )
 
 BADGE_STYLES = {

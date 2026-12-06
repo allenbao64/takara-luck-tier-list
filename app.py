@@ -519,8 +519,6 @@ def render_tier_card(
         f'</div>'
     )
     st.markdown(card_html, unsafe_allow_html=True)
-    with st.popover("📋 Copy for Discord", use_container_width=True):
-        st.code(copy_text, language="text")
 
 
 def build_pct_groups(data: List[Dict], tier_type: str) -> List[Tuple[str, List[Tuple[str, str, Optional[str]]]]]:
@@ -605,13 +603,10 @@ def render_leaderboard_card(
         f'</div>'
     )
     st.markdown(card_html, unsafe_allow_html=True)
-    with st.popover("📋 Copy for Discord", use_container_width=True):
-        st.code(copy_text, language="text")
 
 
 # Main UI
 st.markdown('<div class="hero-title">🎴 Takara Luck Tier List</div>', unsafe_allow_html=True)
-st.markdown('<div class="hero-sub">Live gacha pull luck &amp; player leaderboards, centered around Takara\'s site-wide medians</div>', unsafe_allow_html=True)
 
 players = load_players()
 

@@ -131,6 +131,34 @@ st.markdown(
             font-style: italic;
             padding-left: 0.35rem;
         }
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 0.65rem;
+        }
+        .player-link-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(24, 24, 27, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 10px;
+            padding: 0.65rem 0.9rem;
+            text-decoration: none !important;
+            color: #f3f4f6 !important;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .player-link-card:hover {
+            border-color: rgba(96, 165, 250, 0.55);
+            background: rgba(39, 39, 42, 0.85);
+        }
+        .player-link-arrow {
+            color: #60a5fa;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
     </style>
     """,
     unsafe_allow_html=True,
@@ -642,8 +670,8 @@ if not st.session_state.player_data:
 
 data = st.session_state.player_data
 
-# Two main tabs: Pull Luck (4 columns) and Player Stats (3 columns)
-tab_luck, tab_stats = st.tabs(["🎲 Pull Luck", "📊 Player Stats"])
+# Three main tabs: Pull Luck (4 columns), Player Stats (3 columns), and Players Directory
+tab_luck, tab_stats, tab_players = st.tabs(["🎲 Pull Luck", "📊 Player Stats", "👥 Players"])
 
 with tab_luck:
     c1, c2, c3, c4 = st.columns(4, gap="medium")
@@ -731,3 +759,20 @@ with tab_stats:
             [(n, rec if secs < 10**9 else "No record", secs < 10**9) for n, rec, secs in sol_rows],
             format_solitaire_leaderboard(data),
         )
+
+with tab_players:
+    sorted_players = sorted(players.items(), key=lambda x: x[0].lower())
+    cards_html = []
+    for name, raw_id in sorted_players:
+        pid = extract_player_id(raw_id)
+        if not pid or "PASTE_PLAYER_ID" in pid:
+            continue
+        profile_url = f"https://www.takara-cards.me/joueur/{pid}"
+        cards_html.append(
+            f'<a class="player-link-card" href="{html_lib.escape(profile_url)}" '
+            f'target="_blank" rel="noopener noreferrer">'
+            f'<span>{html_lib.escape(name)}</span>'
+            f'<span class="player-link-arrow">Profile ↗</span>'
+            f'</a>'
+        )
+    st.markdown(f'<div class="players-grid">{"".join(cards_html)}</div>', unsafe_allow_html=True)

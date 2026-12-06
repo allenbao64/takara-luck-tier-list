@@ -43,6 +43,16 @@ THREE_STAR_TIERS = [
     ("ASS LUCK (0.00%-0.39%)", 0.00, 0.40),
 ]
 
+# - 2-Star median: 1.00% -> MID centered at 0.95%-1.04%, step 0.10%
+TWO_STAR_TIERS = [
+    ("WTF LUCK (1.25%+)", 1.25, float("inf")),
+    ("GOD LUCK (1.15%-1.24%)", 1.15, 1.25),
+    ("GOOD LUCK (1.05%-1.14%)", 1.05, 1.15),
+    ("MID LUCK (0.95%-1.04%)", 0.95, 1.05),
+    ("BAD LUCK (0.85%-0.94%)", 0.85, 0.95),
+    ("ASS LUCK (0.00%-0.84%)", 0.00, 0.85),
+]
+
 # - Alt median: 191 boosters -> MID centered at 176-205, step 30 boosters (lower = luckier)
 ALT_TIERS = [
     ("WTF LUCK (≤115 boosters)", 0, 116),
@@ -92,15 +102,15 @@ def extract_player_id(identifier: str) -> str:
     return match.group(0) if match else identifier.strip()
 
 
-def parse_rarity_row(tbody: str, label: str) -> Tuple[Optional[float], Optional[int], Optional[float]]:
+def parse_rarity_row(search_area: str, label: str) -> Tuple[Optional[float], Optional[int], Optional[float]]:
     """Extracts (percentage, count, median_percentage) for a given rarity label."""
     pattern = (
-        rf"<tr[^>]*>.*?<span class=\"sr-only\">{re.escape(label)}</span>.*?"
-        r"<td[^>]*>([\d\s\u00a0\u202f]+)</td>\s*"
-        r"<td[^>]*>([0-9]+(?:[,\.][0-9]+)?)\s*%</td>\s*"
+        rf"<span class=\"sr-only\">{re.escape(label)}</span>.*?"
+        r"<td[^>]*>([\d\s\u00a0\u202f]+)</td>.*?"
+        r"<td[^>]*>([0-9]+(?:[,\.][0-9]+)?)\s*%</td>.*?"
         r"<td[^>]*>([0-9]+(?:[,\.][0-9]+)?)\s*%</td>"
     )
-    m = re.search(pattern, tbody, re.DOTALL)
+    m = re.search(pattern, search_area, re.DOTALL)
     if not m:
         return None, None, None
     count = int(re.sub(r"\s+", "", m.group(1)))
@@ -148,19 +158,29 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
         return {"name": name, "crown_pct": None, "star3_pct": None, "alt_boosters": None}
 
     m_table = re.search(
-        r"<thead><tr><th>Rareté</th><th>Tirées</th><th>Part</th><th>Médiane</th></tr></thead><tbody>(.*?)</tbody>",
+        r"<thead><tr><th>Rareté</th><th>Tirées</th><th>Part</th><th>Médiane</th></tr></thead><tbody>",
         html,
-        re.DOTALL,
     )
-    tbody = m_table.group(1) if m_table else html
+    # Use from table start onward so React Suspense streaming chunks (e.g. ★★) are included
+    table_area = html[m_table.start():] if m_table else html
     after_table = html[m_table.end():] if m_table else html
 
-    c_pct, c_count, c_med = parse_rarity_row(tbody, "Couronne")
-    s_pct, s_count, s_med = parse_rarity_row(tbody, "★★★")
+    c_pct, c_count, c_med = parse_rarity_row(table_area, "Couronne")
+    s3_pct, s3_count, s3_med = parse_rarity_row(table_area, "★★★")
+    s2_pct, s2_count, s2_med = parse_rarity_row(table_area, "★★")
 
     c_boosters, c_boosters_med = parse_boosters_per_card(after_table, r"<span class=\"sr-only\">Couronne</span>")
     s_boosters, s_boosters_med = parse_boosters_per_card(after_table, r"<span class=\"sr-only\">★★★</span>")
     a_boosters, a_boosters_med = parse_boosters_per_card(after_table, r"<b[^>]*>alt</b>")
+
+    m_boosters = re.search(r"<b[^>]*>([\d\s\u00a0\u202f]+)</b>(?:\s|<!--\s*-->)*boosters ouverts", html)
+    boosters_opened = int(re.sub(r"\s+", "", m_boosters.group(1))) if m_boosters else None
+
+    m_series = re.search(r"<b[^>]*>([\d\s\u00a0\u202f]+)</b>(?:\s|<!--\s*-->)*licences? complètes?", html)
+    series_completed = int(re.sub(r"\s+", "", m_series.group(1))) if m_series else 0
+
+    m_sol = re.search(r"<dt[^>]*>Record Solitaire</dt><dd[^>]*>([^<]+)</dd>", html)
+    solitaire_record = m_sol.group(1).strip() if m_sol else "-"
 
     return {
         "name": name,
@@ -169,13 +189,19 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
         "crown_median_pct": c_med,
         "crown_boosters": c_boosters,
         "crown_boosters_median": c_boosters_med,
-        "star3_pct": s_pct,
-        "star3_count": s_count,
-        "star3_median_pct": s_med,
+        "star3_pct": s3_pct,
+        "star3_count": s3_count,
+        "star3_median_pct": s3_med,
         "star3_boosters": s_boosters,
         "star3_boosters_median": s_boosters_med,
+        "star2_pct": s2_pct,
+        "star2_count": s2_count,
+        "star2_median_pct": s2_med,
         "alt_boosters": a_boosters,
         "alt_boosters_median": a_boosters_med,
+        "boosters_opened": boosters_opened,
+        "series_completed": series_completed,
+        "solitaire_record": solitaire_record,
     }
 
 
@@ -206,18 +232,22 @@ def refresh_live_stats(players_dict: Dict[str, str]) -> Tuple[List[Dict], str]:
     return results, updated_str
 
 
+TIER_CONFIG = {
+    "crown": (CROWN_TIERS, "crown_pct", "crown_boosters", "CROWN LUCK TIER LIST"),
+    "3star": (THREE_STAR_TIERS, "star3_pct", "star3_boosters", "3-STAR LUCK TIER LIST"),
+    "2star": (TWO_STAR_TIERS, "star2_pct", None, "2-STAR LUCK TIER LIST"),
+}
+
+
 def format_pct_tier_list(data: List[Dict], tier_type: str) -> str:
-    tiers = CROWN_TIERS if tier_type == "crown" else THREE_STAR_TIERS
-    pct_key = "crown_pct" if tier_type == "crown" else "star3_pct"
-    boosters_key = "crown_boosters" if tier_type == "crown" else "star3_boosters"
-    header_name = "CROWN LUCK TIER LIST" if tier_type == "crown" else "3-STAR LUCK TIER LIST"
+    tiers, pct_key, boosters_key, header_name = TIER_CONFIG[tier_type]
 
     tier_groups: Dict[str, List[Tuple[str, float, Optional[int]]]] = {name: [] for name, _, _ in tiers}
     for p in data:
         pct = p.get(pct_key)
         if pct is None:
             continue
-        boosters = p.get(boosters_key)
+        boosters = p.get(boosters_key) if boosters_key else None
         assigned = False
         for name, min_val, max_val in tiers:
             if min_val <= pct < max_val or (max_val == float("inf") and pct >= min_val):
@@ -313,8 +343,14 @@ if not st.session_state.player_data:
 
 data = st.session_state.player_data
 
-# Main Tier Lists
-tab1, tab2, tab3 = st.tabs(["👑 Crown Luck", "★★★ 3-Star Luck", "✨ Alt Luck"])
+# Main Tier Lists & Stats
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
+    "👑 Crown Luck",
+    "★★★ 3-Star Luck",
+    "★★ 2-Star Luck",
+    "✨ Alt Luck",
+    "📊 Player Stats",
+])
 
 with tab1:
     c_med_pct = get_median_value(data, "crown_median_pct", 0.10)
@@ -329,6 +365,39 @@ with tab2:
     st.code(format_pct_tier_list(data, "3star"), language="text")
 
 with tab3:
+    s2_med_pct = get_median_value(data, "star2_median_pct", 1.00)
+    st.caption(f"Site-wide median: **{s2_med_pct:.2f}%**")
+    st.code(format_pct_tier_list(data, "2star"), language="text")
+
+with tab4:
     a_med_boosters = get_median_value(data, "alt_boosters_median", 191)
     st.caption(f"Site-wide median: One alt every **{a_med_boosters}** boosters (lower = luckier)")
     st.code(format_alt_tier_list(data), language="text")
+
+with tab5:
+    stats_rows = []
+    for p in data:
+        stats_rows.append({
+            "Player": p["name"],
+            "Boosters Opened": p.get("boosters_opened"),
+            "Series Completed": p.get("series_completed", 0),
+            "Solitaire Record": p.get("solitaire_record") or "-",
+            "Crown %": p.get("crown_pct"),
+            "3-Star %": p.get("star3_pct"),
+            "2-Star %": p.get("star2_pct"),
+            "Alt (1/X)": p.get("alt_boosters"),
+        })
+    stats_rows.sort(key=lambda r: -(r["Boosters Opened"] or 0))
+    st.dataframe(
+        stats_rows,
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "Boosters Opened": st.column_config.NumberColumn(format="%d"),
+            "Series Completed": st.column_config.NumberColumn(format="%d"),
+            "Crown %": st.column_config.NumberColumn(format="%.2f%%"),
+            "3-Star %": st.column_config.NumberColumn(format="%.2f%%"),
+            "2-Star %": st.column_config.NumberColumn(format="%.2f%%"),
+            "Alt (1/X)": st.column_config.NumberColumn(format="%d"),
+        },
+    )

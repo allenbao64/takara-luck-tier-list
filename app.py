@@ -64,11 +64,6 @@ def load_players() -> Dict[str, str]:
     return {}
 
 
-def save_players(players_dict: Dict[str, str]) -> None:
-    with open(CONFIG_FILE, "w", encoding="utf-8") as f:
-        json.dump(players_dict, f, indent=2, ensure_ascii=False)
-
-
 def load_cached_stats() -> Tuple[List[Dict], str]:
     """Loads previously saved stats so the page loads instantly with zero wait."""
     if os.path.exists(CACHE_FILE):
@@ -337,44 +332,3 @@ with tab3:
     a_med_boosters = get_median_value(data, "alt_boosters_median", 191)
     st.caption(f"Site-wide median: One alt every **{a_med_boosters}** boosters (lower = luckier)")
     st.code(format_alt_tier_list(data), language="text")
-
-# Player Management Section
-st.write("---")
-with st.expander("⚙️ Manage Players List (Add / Edit / Remove)"):
-    st.write("Modify the player roster below. You can paste either the full Takara profile URL or just the player UUID.")
-
-    table_data = [
-        {"Name": name, "Profile URL or ID": pid}
-        for name, pid in players.items()
-    ]
-
-    edited_data = st.data_editor(
-        table_data,
-        num_rows="dynamic",
-        use_container_width=True,
-        column_config={
-            "Name": st.column_config.TextColumn("Player Name", required=True),
-            "Profile URL or ID": st.column_config.TextColumn(
-                "Takara URL or Player UUID",
-                required=True,
-                help="Paste the full URL (e.g. https://www.takara-cards.me/joueur/<id>/stats) or raw UUID"
-            ),
-        },
-        key="player_editor"
-    )
-
-    if st.button("💾 Save Changes", type="primary"):
-        new_players = {}
-        for row in edited_data:
-            name = (row.get("Name") or "").strip()
-            raw_id = (row.get("Profile URL or ID") or "").strip()
-            if name and raw_id:
-                clean_id = extract_player_id(raw_id)
-                new_players[name] = clean_id
-
-        save_players(new_players)
-        new_data, new_time = refresh_live_stats(new_players)
-        st.session_state.player_data = new_data
-        st.session_state.last_updated = new_time
-        st.success("Player roster updated successfully!")
-        st.rerun()

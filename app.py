@@ -29,7 +29,8 @@ CROWN_TIERS = [
     ("GOD LUCK (0.15%-0.17%)", 0.15, 0.18),
     ("GOOD LUCK (0.12%-0.14%)", 0.12, 0.15),
     ("MID LUCK (0.09%-0.11%)", 0.09, 0.12),
-    ("ASS LUCK (0.00%-0.08%)", 0.00, 0.09),
+    ("BAD LUCK (0.06%-0.08%)", 0.06, 0.09),
+    ("ASS LUCK (0.00%-0.05%)", 0.00, 0.06),
 ]
 
 # - 3-Star median: 0.47% -> MID centered at 0.45%-0.49%, step 0.05%
@@ -38,7 +39,8 @@ THREE_STAR_TIERS = [
     ("GOD LUCK (0.55%-0.59%)", 0.55, 0.60),
     ("GOOD LUCK (0.50%-0.54%)", 0.50, 0.55),
     ("MID LUCK (0.45%-0.49%)", 0.45, 0.50),
-    ("ASS LUCK (0.00%-0.44%)", 0.00, 0.45),
+    ("BAD LUCK (0.40%-0.44%)", 0.40, 0.45),
+    ("ASS LUCK (0.00%-0.39%)", 0.00, 0.40),
 ]
 
 # - Alt median: 191 boosters -> MID centered at 176-205, step 30 boosters (lower = luckier)
@@ -47,7 +49,8 @@ ALT_TIERS = [
     ("GOD LUCK (116-145 boosters)", 116, 146),
     ("GOOD LUCK (146-175 boosters)", 146, 176),
     ("MID LUCK (176-205 boosters)", 176, 206),
-    ("ASS LUCK (206+ boosters)", 206, float("inf")),
+    ("BAD LUCK (206-235 boosters)", 206, 236),
+    ("ASS LUCK (236+ boosters)", 236, float("inf")),
 ]
 
 

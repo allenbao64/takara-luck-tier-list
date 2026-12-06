@@ -595,10 +595,12 @@ def render_leaderboard_card(
             f'</div>'
         )
 
+    header_style = "" if subtitle else ' style="margin-bottom:0.75rem;padding-bottom:0.55rem;border-bottom:1px solid rgba(255,255,255,0.08);"'
+    sub_html = f'<div class="card-median">{html_lib.escape(subtitle)}</div>' if subtitle else ""
     card_html = (
         f'<div class="takara-card">'
-        f'<div class="card-header">{html_lib.escape(title)}</div>'
-        f'<div class="card-median">{html_lib.escape(subtitle)}</div>'
+        f'<div class="card-header"{header_style}>{html_lib.escape(title)}</div>'
+        f'{sub_html}'
         f'{"".join(rows_html)}'
         f'</div>'
     )
@@ -694,7 +696,7 @@ with tab_stats:
         )
         render_leaderboard_card(
             "📦 Boosters Opened",
-            "Total boosters opened",
+            "",
             [(n, f"{v:,}", True) for n, v in b_rows],
             format_numeric_leaderboard(data, "boosters_opened", "BOOSTERS OPENED LEADERBOARD"),
         )
@@ -706,7 +708,7 @@ with tab_stats:
         )
         render_leaderboard_card(
             "📚 Series Completed",
-            "Completed licenses (3+ chars)",
+            "",
             [(n, f"{v:,}", True) for n, v in ser_rows],
             format_numeric_leaderboard(data, "series_completed", "SERIES COMPLETED LEADERBOARD"),
         )
@@ -725,7 +727,7 @@ with tab_stats:
         )
         render_leaderboard_card(
             "🃏 Solitaire Record",
-            "Fastest completion time",
+            "",
             [(n, rec if secs < 10**9 else "No record", secs < 10**9) for n, rec, secs in sol_rows],
             format_solitaire_leaderboard(data),
         )

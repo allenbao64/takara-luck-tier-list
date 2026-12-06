@@ -67,16 +67,26 @@ def fetch_player_crown_stats(player_id: str) -> Tuple[Optional[float], Optional[
     if m_user:
         username = m_user.group(1).strip()
 
-    # Isolate "Cartes tirées par rareté" section
-    idx = html.rfind("Cartes tirées par rareté")
-    search_area = html[idx:] if idx != -1 else html
+    # Isolate the rarity breakdown table
+    m_table = re.search(
+        r"<thead><tr><th>Rareté</th><th>Tirées</th><th>Part</th><th>Médiane</th></tr></thead><tbody>(.*?)</tbody>",
+        html,
+        re.DOTALL,
+    )
+    search_area = m_table.group(1) if m_table else html
 
     crown_pct = None
     crown_count = None
 
-    m = re.search(r"Couronne.*?(\d+)\s*\(([0-9]+[,\.][0-9]+)\s*%\)", search_area, re.DOTALL)
+    m = re.search(
+        r"<tr[^>]*>.*?<span class=\"sr-only\">Couronne</span>.*?"
+        r"<td[^>]*>([\d\s\u00a0\u202f]+)</td>\s*"
+        r"<td[^>]*>([0-9]+(?:[,\.][0-9]+)?)\s*%</td>",
+        search_area,
+        re.DOTALL,
+    )
     if m:
-        crown_count = int(m.group(1))
+        crown_count = int(re.sub(r"\s+", "", m.group(1)))
         crown_pct = float(m.group(2).replace(",", "."))
 
     return crown_pct, crown_count, username

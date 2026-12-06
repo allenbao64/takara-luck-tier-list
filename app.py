@@ -81,6 +81,21 @@ def extract_player_id(identifier: str) -> str:
     return match.group(0) if match else identifier.strip()
 
 
+def parse_rarity_row(search_area: str, label: str) -> Tuple[Optional[float], Optional[int]]:
+    """Extracts (percentage, count) for a given rarity label from the stats table."""
+    pattern = (
+        rf"<tr[^>]*>.*?<span class=\"sr-only\">{re.escape(label)}</span>.*?"
+        r"<td[^>]*>([\d\s\u00a0\u202f]+)</td>\s*"
+        r"<td[^>]*>([0-9]+(?:[,\.][0-9]+)?)\s*%</td>"
+    )
+    m = re.search(pattern, search_area, re.DOTALL)
+    if not m:
+        return None, None
+    count = int(re.sub(r"\s+", "", m.group(1)))
+    pct = float(m.group(2).replace(",", "."))
+    return pct, count
+
+
 def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
     name, raw_id = name_and_raw_id
     pid = extract_player_id(raw_id)
@@ -104,22 +119,15 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
     except Exception:
         return {"name": name, "crown_pct": None, "star3_pct": None}
 
-    idx = html.rfind("Cartes tirées par rareté")
-    search_area = html[idx:] if idx != -1 else html
+    m_table = re.search(
+        r"<thead><tr><th>Rareté</th><th>Tirées</th><th>Part</th><th>Médiane</th></tr></thead><tbody>(.*?)</tbody>",
+        html,
+        re.DOTALL,
+    )
+    search_area = m_table.group(1) if m_table else html
 
-    # Crown stats
-    c_pct, c_count = None, None
-    m_crown = re.search(r"Couronne.*?(\d+)\s*\(([0-9]+[,\.][0-9]+)\s*%\)", search_area, re.DOTALL)
-    if m_crown:
-        c_count = int(m_crown.group(1))
-        c_pct = float(m_crown.group(2).replace(",", "."))
-
-    # 3-star stats
-    s_pct, s_count = None, None
-    m_star = re.search(r"★★★.*?(\d+)\s*\(([0-9]+[,\.][0-9]+)\s*%\)", search_area, re.DOTALL)
-    if m_star:
-        s_count = int(m_star.group(1))
-        s_pct = float(m_star.group(2).replace(",", "."))
+    c_pct, c_count = parse_rarity_row(search_area, "Couronne")
+    s_pct, s_count = parse_rarity_row(search_area, "★★★")
 
     return {
         "name": name,

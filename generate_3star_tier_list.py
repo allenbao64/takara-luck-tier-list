@@ -68,17 +68,27 @@ def fetch_player_3star_stats(player_id: str) -> Tuple[Optional[float], Optional[
     if m_user:
         username = m_user.group(1).strip()
 
-    # Isolate "Cartes tirées par rareté" section
-    idx = html.rfind("Cartes tirées par rareté")
-    search_area = html[idx:] if idx != -1 else html
+    # Isolate the rarity breakdown table
+    m_table = re.search(
+        r"<thead><tr><th>Rareté</th><th>Tirées</th><th>Part</th><th>Médiane</th></tr></thead><tbody>(.*?)</tbody>",
+        html,
+        re.DOTALL,
+    )
+    search_area = m_table.group(1) if m_table else html
 
     pct = None
     count = None
 
     # Find 3-star stats
-    m = re.search(r"★★★.*?(\d+)\s*\(([0-9]+[,\.][0-9]+)\s*%\)", search_area, re.DOTALL)
+    m = re.search(
+        r"<tr[^>]*>.*?<span class=\"sr-only\">★★★</span>.*?"
+        r"<td[^>]*>([\d\s\u00a0\u202f]+)</td>\s*"
+        r"<td[^>]*>([0-9]+(?:[,\.][0-9]+)?)\s*%</td>",
+        search_area,
+        re.DOTALL,
+    )
     if m:
-        count = int(m.group(1))
+        count = int(re.sub(r"\s+", "", m.group(1)))
         pct = float(m.group(2).replace(",", "."))
 
     return pct, count, username

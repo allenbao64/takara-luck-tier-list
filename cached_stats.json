@@ -1,5 +1,5 @@
 {
-  "updated_time": "dec 6 2026 at 03:33 PM ET",
+  "updated_time": "dec 6 2026 at 03:38 PM ET",
   "data": [
     {
       "name": "Allen",
@@ -21,7 +21,11 @@
       "alt_boosters_median": 190,
       "boosters_opened": 2195,
       "series_completed": 18,
-      "solitaire_record": "4 min 26 s"
+      "solitaire_record": "4 min 26 s",
+      "trades": 424,
+      "cards_sold": 103,
+      "best_sale": 2554,
+      "auctions_won": 56
     },
     {
       "name": "Trey",
@@ -43,7 +47,11 @@
       "alt_boosters_median": 190,
       "boosters_opened": 1592,
       "series_completed": 24,
-      "solitaire_record": "-"
+      "solitaire_record": "-",
+      "trades": 305,
+      "cards_sold": 46,
+      "best_sale": 8228,
+      "auctions_won": 48
     },
     {
       "name": "Zarky",
@@ -51,21 +59,25 @@
       "crown_pct": 0.13,
       "crown_count": 15,
       "crown_median_pct": 0.1,
-      "crown_boosters": 153,
+      "crown_boosters": 154,
       "crown_boosters_median": 195,
       "star3_pct": 0.48,
       "star3_count": 55,
       "star3_median_pct": 0.47,
-      "star3_boosters": 153,
+      "star3_boosters": 154,
       "star3_boosters_median": 195,
       "star2_pct": 1.1,
       "star2_count": 126,
       "star2_median_pct": 1.0,
-      "alt_boosters": 163,
+      "alt_boosters": 164,
       "alt_boosters_median": 190,
-      "boosters_opened": 2302,
+      "boosters_opened": 2303,
       "series_completed": 5,
-      "solitaire_record": "3 min 26 s"
+      "solitaire_record": "3 min 26 s",
+      "trades": 491,
+      "cards_sold": 104,
+      "best_sale": 7761,
+      "auctions_won": 37
     },
     {
       "name": "Cipher",
@@ -87,7 +99,11 @@
       "alt_boosters_median": 190,
       "boosters_opened": 1433,
       "series_completed": 4,
-      "solitaire_record": "-"
+      "solitaire_record": "-",
+      "trades": 44,
+      "cards_sold": 2,
+      "best_sale": 300,
+      "auctions_won": 23
     },
     {
       "name": "Derek",
@@ -109,7 +125,11 @@
       "alt_boosters_median": 190,
       "boosters_opened": 1838,
       "series_completed": 4,
-      "solitaire_record": "3 min 04 s"
+      "solitaire_record": "3 min 04 s",
+      "trades": 393,
+      "cards_sold": 124,
+      "best_sale": 5000,
+      "auctions_won": 131
     },
     {
       "name": "Vincent",
@@ -131,7 +151,11 @@
       "alt_boosters_median": 190,
       "boosters_opened": 1976,
       "series_completed": 0,
-      "solitaire_record": "5 min 18 s"
+      "solitaire_record": "5 min 18 s",
+      "trades": 136,
+      "cards_sold": 56,
+      "best_sale": 11489,
+      "auctions_won": 2
     },
     {
       "name": "Kubaf",
@@ -153,7 +177,11 @@
       "alt_boosters_median": 190,
       "boosters_opened": 1641,
       "series_completed": 7,
-      "solitaire_record": "6 min 31 s"
+      "solitaire_record": "6 min 31 s",
+      "trades": 313,
+      "cards_sold": 37,
+      "best_sale": 3150,
+      "auctions_won": 0
     },
     {
       "name": "Mjora",
@@ -175,7 +203,11 @@
       "alt_boosters_median": 190,
       "boosters_opened": 1464,
       "series_completed": 1,
-      "solitaire_record": "-"
+      "solitaire_record": "-",
+      "trades": 188,
+      "cards_sold": 4,
+      "best_sale": 11577,
+      "auctions_won": 17
     },
     {
       "name": "Ethan",
@@ -197,7 +229,11 @@
       "alt_boosters_median": 190,
       "boosters_opened": 2010,
       "series_completed": 6,
-      "solitaire_record": "5 min 48 s"
+      "solitaire_record": "5 min 48 s",
+      "trades": 505,
+      "cards_sold": 102,
+      "best_sale": 17771,
+      "auctions_won": 152
     },
     {
       "name": "Phenom",
@@ -219,7 +255,11 @@
       "alt_boosters_median": 190,
       "boosters_opened": 1697,
       "series_completed": 6,
-      "solitaire_record": "-"
+      "solitaire_record": "-",
+      "trades": 309,
+      "cards_sold": 13,
+      "best_sale": 6000,
+      "auctions_won": 121
     },
     {
       "name": "Rob",
@@ -241,7 +281,11 @@
       "alt_boosters_median": 190,
       "boosters_opened": 2231,
       "series_completed": 7,
-      "solitaire_record": "-"
+      "solitaire_record": "-",
+      "trades": 336,
+      "cards_sold": 70,
+      "best_sale": 15000,
+      "auctions_won": 9
     },
     {
       "name": "Fukano",
@@ -261,9 +305,13 @@
       "star2_median_pct": 1.0,
       "alt_boosters": 119,
       "alt_boosters_median": 190,
-      "boosters_opened": 1793,
+      "boosters_opened": 1794,
       "series_completed": 24,
-      "solitaire_record": "4 min 07 s"
+      "solitaire_record": "4 min 07 s",
+      "trades": 719,
+      "cards_sold": 111,
+      "best_sale": 13207,
+      "auctions_won": 25
     },
     {
       "name": "Jenny",
@@ -285,7 +333,11 @@
       "alt_boosters_median": 190,
       "boosters_opened": 2029,
       "series_completed": 32,
-      "solitaire_record": "3 min 08 s"
+      "solitaire_record": "3 min 08 s",
+      "trades": 569,
+      "cards_sold": 100,
+      "best_sale": 6390,
+      "auctions_won": 13
     },
     {
       "name": "Liz",
@@ -307,7 +359,11 @@
       "alt_boosters_median": 190,
       "boosters_opened": 1308,
       "series_completed": 13,
-      "solitaire_record": "4 min 01 s"
+      "solitaire_record": "4 min 01 s",
+      "trades": 171,
+      "cards_sold": 8,
+      "best_sale": 21000,
+      "auctions_won": 18
     },
     {
       "name": "Fire",
@@ -329,7 +385,11 @@
       "alt_boosters_median": 190,
       "boosters_opened": 1996,
       "series_completed": 9,
-      "solitaire_record": "5 min 02 s"
+      "solitaire_record": "5 min 02 s",
+      "trades": 285,
+      "cards_sold": 5,
+      "best_sale": 1648,
+      "auctions_won": 107
     },
     {
       "name": "Jackson",
@@ -351,7 +411,11 @@
       "alt_boosters_median": 190,
       "boosters_opened": 1297,
       "series_completed": 10,
-      "solitaire_record": "-"
+      "solitaire_record": "-",
+      "trades": 25,
+      "cards_sold": 2,
+      "best_sale": 750,
+      "auctions_won": 0
     },
     {
       "name": "Thomas",
@@ -359,21 +423,25 @@
       "crown_pct": 0.07,
       "crown_count": 6,
       "crown_median_pct": 0.1,
-      "crown_boosters": 305,
+      "crown_boosters": 306,
       "crown_boosters_median": 195,
-      "star3_pct": 0.59,
-      "star3_count": 54,
+      "star3_pct": 0.6,
+      "star3_count": 55,
       "star3_median_pct": 0.47,
-      "star3_boosters": 305,
+      "star3_boosters": 306,
       "star3_boosters_median": 195,
       "star2_pct": 1.1,
       "star2_count": 103,
       "star2_median_pct": 1.0,
-      "alt_boosters": 304,
+      "alt_boosters": 305,
       "alt_boosters_median": 190,
-      "boosters_opened": 1830,
+      "boosters_opened": 1833,
       "series_completed": 18,
-      "solitaire_record": "4 min 46 s"
+      "solitaire_record": "4 min 46 s",
+      "trades": 286,
+      "cards_sold": 22,
+      "best_sale": 1000,
+      "auctions_won": 16
     },
     {
       "name": "Vinny",
@@ -395,7 +463,11 @@
       "alt_boosters_median": 190,
       "boosters_opened": 1682,
       "series_completed": 9,
-      "solitaire_record": "5 min 03 s"
+      "solitaire_record": "5 min 03 s",
+      "trades": 315,
+      "cards_sold": 109,
+      "best_sale": 3000,
+      "auctions_won": 29
     },
     {
       "name": "Dida",
@@ -405,7 +477,7 @@
       "crown_median_pct": 0.1,
       "crown_boosters": 258,
       "crown_boosters_median": 195,
-      "star3_pct": 0.49,
+      "star3_pct": 0.48,
       "star3_count": 50,
       "star3_median_pct": 0.47,
       "star3_boosters": 258,
@@ -415,9 +487,13 @@
       "star2_median_pct": 1.0,
       "alt_boosters": 158,
       "alt_boosters_median": 190,
-      "boosters_opened": 2061,
+      "boosters_opened": 2063,
       "series_completed": 12,
-      "solitaire_record": "2 min 10 s"
+      "solitaire_record": "2 min 10 s",
+      "trades": 423,
+      "cards_sold": 11,
+      "best_sale": 400,
+      "auctions_won": 1
     },
     {
       "name": "Tyler",
@@ -439,7 +515,11 @@
       "alt_boosters_median": 190,
       "boosters_opened": 1559,
       "series_completed": 0,
-      "solitaire_record": "-"
+      "solitaire_record": "-",
+      "trades": 269,
+      "cards_sold": 13,
+      "best_sale": 9600,
+      "auctions_won": 4
     },
     {
       "name": "Brody",
@@ -461,7 +541,11 @@
       "alt_boosters_median": null,
       "boosters_opened": 406,
       "series_completed": 0,
-      "solitaire_record": "4 min 27 s"
+      "solitaire_record": "4 min 27 s",
+      "trades": 26,
+      "cards_sold": 0,
+      "best_sale": 0,
+      "auctions_won": 0
     },
     {
       "name": "Bushie",
@@ -483,7 +567,11 @@
       "alt_boosters_median": 190,
       "boosters_opened": 633,
       "series_completed": 0,
-      "solitaire_record": "7 min 27 s"
+      "solitaire_record": "7 min 27 s",
+      "trades": 107,
+      "cards_sold": 9,
+      "best_sale": 974,
+      "auctions_won": 22
     },
     {
       "name": "Fishy",
@@ -505,7 +593,11 @@
       "alt_boosters_median": 190,
       "boosters_opened": 940,
       "series_completed": 2,
-      "solitaire_record": "2 min 32 s"
+      "solitaire_record": "2 min 32 s",
+      "trades": 222,
+      "cards_sold": 10,
+      "best_sale": 3000,
+      "auctions_won": 120
     },
     {
       "name": "Marvin",
@@ -527,7 +619,11 @@
       "alt_boosters_median": 190,
       "boosters_opened": 837,
       "series_completed": 2,
-      "solitaire_record": "-"
+      "solitaire_record": "-",
+      "trades": 16,
+      "cards_sold": 6,
+      "best_sale": 828,
+      "auctions_won": 0
     }
   ]
 }

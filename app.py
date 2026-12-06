@@ -1,6 +1,7 @@
 import streamlit as st
 import datetime
 from zoneinfo import ZoneInfo
+import html as html_lib
 import json
 import os
 import re
@@ -21,8 +22,114 @@ st.markdown(
     """
     <style>
         .block-container {
-            max-width: 1100px;
+            max-width: 1320px;
             margin: 0 auto;
+            padding-top: 2rem;
+            padding-bottom: 3rem;
+        }
+        .hero-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(90deg, #fbbf24 0%, #f472b6 50%, #60a5fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.15rem;
+        }
+        .hero-sub {
+            color: #9ca3af;
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+        .updated-pill {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            padding: 0.35rem 0.9rem;
+            font-size: 0.85rem;
+            color: #d1d5db;
+        }
+        .takara-card {
+            background: rgba(24, 24, 27, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 14px;
+            padding: 1rem 1.05rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+            margin-bottom: 0.75rem;
+        }
+        .card-header {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #f9fafb;
+            margin-bottom: 0.2rem;
+        }
+        .card-median {
+            font-size: 0.78rem;
+            color: #9ca3af;
+            margin-bottom: 0.85rem;
+            padding-bottom: 0.65rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .tier-block {
+            margin-bottom: 0.85rem;
+        }
+        .tier-block:last-child {
+            margin-bottom: 0;
+        }
+        .tier-badge {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+            margin-bottom: 0.35rem;
+        }
+        .tier-wtf  { background: rgba(251, 191, 36, 0.16); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.35); }
+        .tier-god  { background: rgba(167, 139, 250, 0.16); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.35); }
+        .tier-good { background: rgba(52, 211, 153, 0.15); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.32); }
+        .tier-mid  { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.32); }
+        .tier-bad  { background: rgba(251, 146, 60, 0.15); color: #fdba74; border: 1px solid rgba(251, 146, 60, 0.32); }
+        .tier-ass  { background: rgba(244, 63, 94, 0.15); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.32); }
+        .player-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.26rem 0.35rem;
+            border-radius: 6px;
+            font-size: 0.84rem;
+        }
+        .player-row:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .player-name {
+            color: #f3f4f6;
+            font-weight: 500;
+        }
+        .player-val {
+            color: #e5e7eb;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+        }
+        .player-sub {
+            color: #9ca3af;
+            font-size: 0.75rem;
+            font-weight: 400;
+            margin-left: 0.25rem;
+        }
+        .rank-num {
+            color: #9ca3af;
+            font-size: 0.78rem;
+            font-weight: 600;
+            min-width: 1.6rem;
+            display: inline-block;
+        }
+        .empty-tier {
+            color: #52525b;
+            font-size: 0.76rem;
+            font-style: italic;
+            padding-left: 0.35rem;
         }
     </style>
     """,
@@ -362,9 +469,149 @@ def format_solitaire_leaderboard(data: List[Dict]) -> str:
     return "\n".join(lines)
 
 
+TIER_CSS = {
+    "WTF": "tier-wtf",
+    "GOD": "tier-god",
+    "GOOD": "tier-good",
+    "MID": "tier-mid",
+    "BAD": "tier-bad",
+    "ASS": "tier-ass",
+}
+
+
+def get_tier_class(tier_name: str) -> str:
+    prefix = tier_name.split()[0]
+    return TIER_CSS.get(prefix, "tier-mid")
+
+
+def render_tier_card(
+    title: str,
+    subtitle: str,
+    grouped_rows: List[Tuple[str, List[Tuple[str, str, Optional[str]]]]],
+    copy_text: str,
+) -> None:
+    blocks_html = []
+    for tier_name, items in grouped_rows:
+        t_cls = get_tier_class(tier_name)
+        if items:
+            rows_html = "".join(
+                f'<div class="player-row">'
+                f'<span class="player-name">{html_lib.escape(name)}</span>'
+                f'<span class="player-val">{html_lib.escape(main_val)}'
+                f'{f"<span class=player-sub>({html_lib.escape(sub_val)})</span>" if sub_val else ""}'
+                f'</span></div>'
+                for name, main_val, sub_val in items
+            )
+        else:
+            rows_html = '<div class="empty-tier">—</div>'
+        blocks_html.append(
+            f'<div class="tier-block">'
+            f'<div class="tier-badge {t_cls}">{html_lib.escape(tier_name)}</div>'
+            f'{rows_html}'
+            f'</div>'
+        )
+
+    card_html = (
+        f'<div class="takara-card">'
+        f'<div class="card-header">{html_lib.escape(title)}</div>'
+        f'<div class="card-median">{html_lib.escape(subtitle)}</div>'
+        f'{"".join(blocks_html)}'
+        f'</div>'
+    )
+    st.markdown(card_html, unsafe_allow_html=True)
+    with st.popover("📋 Copy for Discord", use_container_width=True):
+        st.code(copy_text, language="text")
+
+
+def build_pct_groups(data: List[Dict], tier_type: str) -> List[Tuple[str, List[Tuple[str, str, Optional[str]]]]]:
+    tiers, pct_key, boosters_key, _ = TIER_CONFIG[tier_type]
+    groups: Dict[str, List[Tuple[str, float, Optional[int]]]] = {name: [] for name, _, _ in tiers}
+    for p in data:
+        pct = p.get(pct_key)
+        if pct is None:
+            continue
+        boosters = p.get(boosters_key) if boosters_key else None
+        assigned = False
+        for name, min_val, max_val in tiers:
+            if min_val <= pct < max_val or (max_val == float("inf") and pct >= min_val):
+                groups[name].append((p["name"], pct, boosters))
+                assigned = True
+                break
+        if not assigned:
+            groups[tiers[-1][0]].append((p["name"], pct, boosters))
+
+    result = []
+    for name, _, _ in tiers:
+        groups[name].sort(key=lambda x: (-x[1], x[2] if x[2] is not None else 999999, x[0]))
+        formatted = [
+            (pname, f"{pct:.2f}%", f"1/{b}" if b is not None else None)
+            for pname, pct, b in groups[name]
+        ]
+        result.append((name, formatted))
+    return result
+
+
+def build_alt_groups(data: List[Dict]) -> List[Tuple[str, List[Tuple[str, str, Optional[str]]]]]:
+    groups: Dict[str, List[Tuple[str, int]]] = {name: [] for name, _, _ in ALT_TIERS}
+    for p in data:
+        boosters = p.get("alt_boosters")
+        if boosters is None:
+            continue
+        assigned = False
+        for name, min_val, max_val in ALT_TIERS:
+            if min_val <= boosters < max_val or (max_val == float("inf") and boosters >= min_val):
+                groups[name].append((p["name"], boosters))
+                assigned = True
+                break
+        if not assigned:
+            groups[ALT_TIERS[-1][0]].append((p["name"], boosters))
+
+    result = []
+    for name, _, _ in ALT_TIERS:
+        groups[name].sort(key=lambda x: (x[1], x[0]))
+        formatted = [(pname, f"1/{b} boosters", None) for pname, b in groups[name]]
+        result.append((name, formatted))
+    return result
+
+
+def render_leaderboard_card(
+    title: str,
+    subtitle: str,
+    rows: List[Tuple[str, str, bool]],
+    copy_text: str,
+) -> None:
+    medals = {1: "🥇", 2: "🥈", 3: "🥉"}
+    rows_html = []
+    rank = 1
+    for name, val_str, has_rank in rows:
+        if has_rank:
+            badge = medals.get(rank, f"#{rank}")
+            rank += 1
+        else:
+            badge = "—"
+        rows_html.append(
+            f'<div class="player-row">'
+            f'<span><span class="rank-num">{badge}</span>'
+            f'<span class="player-name">{html_lib.escape(name)}</span></span>'
+            f'<span class="player-val">{html_lib.escape(val_str)}</span>'
+            f'</div>'
+        )
+
+    card_html = (
+        f'<div class="takara-card">'
+        f'<div class="card-header">{html_lib.escape(title)}</div>'
+        f'<div class="card-median">{html_lib.escape(subtitle)}</div>'
+        f'{"".join(rows_html)}'
+        f'</div>'
+    )
+    st.markdown(card_html, unsafe_allow_html=True)
+    with st.popover("📋 Copy for Discord", use_container_width=True):
+        st.code(copy_text, language="text")
+
+
 # Main UI
-st.title("🎴 Takara Luck Tier List")
-st.caption("Live Gacha Pull Luck for the Group Chat (centered around Takara's site-wide medians)")
+st.markdown('<div class="hero-title">🎴 Takara Luck Tier List</div>', unsafe_allow_html=True)
+st.markdown('<div class="hero-sub">Live gacha pull luck &amp; player leaderboards, centered around Takara\'s site-wide medians</div>', unsafe_allow_html=True)
 
 players = load_players()
 
@@ -374,16 +621,18 @@ if "player_data" not in st.session_state or "last_updated" not in st.session_sta
     st.session_state.last_updated = cached_time
 
 # Controls row
-col1, col2 = st.columns([3, 1])
+col1, col2 = st.columns([4, 1])
+with col1:
+    st.markdown(
+        f'<div class="updated-pill">🕒 Last updated: <b>{html_lib.escape(st.session_state.last_updated)}</b></div>',
+        unsafe_allow_html=True,
+    )
 with col2:
-    if st.button("🔄 Refresh Data", use_container_width=True):
+    if st.button("🔄 Refresh Data", use_container_width=True, type="primary"):
         new_data, new_time = refresh_live_stats(players)
         st.session_state.player_data = new_data
         st.session_state.last_updated = new_time
         st.rerun()
-
-with col1:
-    st.markdown(f"**Last updated:** `{st.session_state.last_updated}`")
 
 if not st.session_state.player_data:
     st.info("No stats cached yet. Click below to fetch the initial data.")
@@ -396,44 +645,92 @@ if not st.session_state.player_data:
 
 data = st.session_state.player_data
 
-# Main Tier Lists & Leaderboards
-tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
-    "👑 Crown Luck",
-    "★★★ 3-Star Luck",
-    "★★ 2-Star Luck",
-    "✨ Alt Luck",
-    "📦 Boosters Opened",
-    "📚 Series Completed",
-    "🃏 Solitaire Record",
-])
+# Two main tabs: Pull Luck (4 columns) and Player Stats (3 columns)
+tab_luck, tab_stats = st.tabs(["🎲 Pull Luck", "📊 Player Stats"])
 
-with tab1:
-    c_med_pct = get_median_value(data, "crown_median_pct", 0.10)
-    c_med_boosters = get_median_value(data, "crown_boosters_median", 197)
-    st.caption(f"Site-wide median: **{c_med_pct:.2f}%** · One Couronne every **{c_med_boosters}** boosters")
-    st.code(format_pct_tier_list(data, "crown"), language="text")
+with tab_luck:
+    c1, c2, c3, c4 = st.columns(4, gap="medium")
 
-with tab2:
-    s_med_pct = get_median_value(data, "star3_median_pct", 0.47)
-    s_med_boosters = get_median_value(data, "star3_boosters_median", 42)
-    st.caption(f"Site-wide median: **{s_med_pct:.2f}%** · One ★★★ every **{s_med_boosters}** boosters")
-    st.code(format_pct_tier_list(data, "3star"), language="text")
+    with c1:
+        c_med_pct = get_median_value(data, "crown_median_pct", 0.10)
+        c_med_b = get_median_value(data, "crown_boosters_median", 197)
+        render_tier_card(
+            "👑 Crown Luck",
+            f"Median: {c_med_pct:.2f}% · 1 every {c_med_b} boosters",
+            build_pct_groups(data, "crown"),
+            format_pct_tier_list(data, "crown"),
+        )
 
-with tab3:
-    s2_med_pct = get_median_value(data, "star2_median_pct", 1.00)
-    st.caption(f"Site-wide median: **{s2_med_pct:.2f}%**")
-    st.code(format_pct_tier_list(data, "2star"), language="text")
+    with c2:
+        s3_med_pct = get_median_value(data, "star3_median_pct", 0.47)
+        s3_med_b = get_median_value(data, "star3_boosters_median", 42)
+        render_tier_card(
+            "★★★ 3-Star Luck",
+            f"Median: {s3_med_pct:.2f}% · 1 every {s3_med_b} boosters",
+            build_pct_groups(data, "3star"),
+            format_pct_tier_list(data, "3star"),
+        )
 
-with tab4:
-    a_med_boosters = get_median_value(data, "alt_boosters_median", 191)
-    st.caption(f"Site-wide median: One alt every **{a_med_boosters}** boosters (lower = luckier)")
-    st.code(format_alt_tier_list(data), language="text")
+    with c3:
+        s2_med_pct = get_median_value(data, "star2_median_pct", 1.00)
+        render_tier_card(
+            "★★ 2-Star Luck",
+            f"Median: {s2_med_pct:.2f}%",
+            build_pct_groups(data, "2star"),
+            format_pct_tier_list(data, "2star"),
+        )
 
-with tab5:
-    st.code(format_numeric_leaderboard(data, "boosters_opened", "BOOSTERS OPENED LEADERBOARD"), language="text")
+    with c4:
+        a_med_b = get_median_value(data, "alt_boosters_median", 191)
+        render_tier_card(
+            "✨ Alt Luck",
+            f"Median: 1 every {a_med_b} boosters",
+            build_alt_groups(data),
+            format_alt_tier_list(data),
+        )
 
-with tab6:
-    st.code(format_numeric_leaderboard(data, "series_completed", "SERIES COMPLETED LEADERBOARD"), language="text")
+with tab_stats:
+    s1, s2, s3 = st.columns(3, gap="medium")
 
-with tab7:
-    st.code(format_solitaire_leaderboard(data), language="text")
+    with s1:
+        b_rows = sorted(
+            [(p["name"], p.get("boosters_opened")) for p in data if p.get("boosters_opened") is not None],
+            key=lambda x: (-x[1], x[0]),
+        )
+        render_leaderboard_card(
+            "📦 Boosters Opened",
+            "Total boosters opened",
+            [(n, f"{v:,}", True) for n, v in b_rows],
+            format_numeric_leaderboard(data, "boosters_opened", "BOOSTERS OPENED LEADERBOARD"),
+        )
+
+    with s2:
+        ser_rows = sorted(
+            [(p["name"], p.get("series_completed")) for p in data if p.get("series_completed") is not None],
+            key=lambda x: (-x[1], x[0]),
+        )
+        render_leaderboard_card(
+            "📚 Series Completed",
+            "Completed licenses (3+ chars)",
+            [(n, f"{v:,}", True) for n, v in ser_rows],
+            format_numeric_leaderboard(data, "series_completed", "SERIES COMPLETED LEADERBOARD"),
+        )
+
+    with s3:
+        sol_rows = sorted(
+            [
+                (
+                    p["name"],
+                    p.get("solitaire_record") or "-",
+                    parse_solitaire_seconds(p.get("solitaire_record") or "-"),
+                )
+                for p in data
+            ],
+            key=lambda x: (x[2], x[0]),
+        )
+        render_leaderboard_card(
+            "🃏 Solitaire Record",
+            "Fastest completion time",
+            [(n, rec if secs < 10**9 else "No record", secs < 10**9) for n, rec, secs in sol_rows],
+            format_solitaire_leaderboard(data),
+        )

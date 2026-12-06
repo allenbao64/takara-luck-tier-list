@@ -309,6 +309,47 @@ def get_median_value(data: List[Dict], key: str, default):
     return default
 
 
+def parse_solitaire_seconds(record: str) -> int:
+    """Converts '4 min 26 s' or '45 s' into total seconds for sorting (fastest first)."""
+    if not record or record.strip() == "-":
+        return 10**9
+    mins = re.search(r"(\d+)\s*min", record)
+    secs = re.search(r"(\d+)\s*s", record)
+    if not mins and not secs:
+        return 10**9
+    return (int(mins.group(1)) * 60 if mins else 0) + (int(secs.group(1)) if secs else 0)
+
+
+def format_numeric_leaderboard(data: List[Dict], key: str, header_name: str) -> str:
+    rows = [
+        (p["name"], p.get(key))
+        for p in data
+        if p.get(key) is not None
+    ]
+    rows.sort(key=lambda x: (-x[1], x[0]))
+    lines = [header_name, ""]
+    for i, (name, val) in enumerate(rows, 1):
+        lines.append(f"{i}. {name} - {val:,}")
+    return "\n".join(lines)
+
+
+def format_solitaire_leaderboard(data: List[Dict]) -> str:
+    rows = [
+        (p["name"], p.get("solitaire_record") or "-", parse_solitaire_seconds(p.get("solitaire_record") or "-"))
+        for p in data
+    ]
+    rows.sort(key=lambda x: (x[2], x[0]))
+    lines = ["SOLITAIRE RECORD LEADERBOARD", ""]
+    rank = 1
+    for name, rec, secs in rows:
+        if secs < 10**9:
+            lines.append(f"{rank}. {name} - {rec}")
+            rank += 1
+        else:
+            lines.append(f"- {name} - No record")
+    return "\n".join(lines)
+
+
 # Main UI
 st.title("🎴 Takara Luck Tier List")
 st.caption("Live Gacha Pull Luck for the Group Chat (centered around Takara's site-wide medians)")
@@ -343,13 +384,15 @@ if not st.session_state.player_data:
 
 data = st.session_state.player_data
 
-# Main Tier Lists & Stats
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
+# Main Tier Lists & Leaderboards
+tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
     "👑 Crown Luck",
     "★★★ 3-Star Luck",
     "★★ 2-Star Luck",
     "✨ Alt Luck",
-    "📊 Player Stats",
+    "📦 Boosters Opened",
+    "📚 Series Completed",
+    "🃏 Solitaire Record",
 ])
 
 with tab1:
@@ -375,29 +418,10 @@ with tab4:
     st.code(format_alt_tier_list(data), language="text")
 
 with tab5:
-    stats_rows = []
-    for p in data:
-        stats_rows.append({
-            "Player": p["name"],
-            "Boosters Opened": p.get("boosters_opened"),
-            "Series Completed": p.get("series_completed", 0),
-            "Solitaire Record": p.get("solitaire_record") or "-",
-            "Crown %": p.get("crown_pct"),
-            "3-Star %": p.get("star3_pct"),
-            "2-Star %": p.get("star2_pct"),
-            "Alt (1/X)": p.get("alt_boosters"),
-        })
-    stats_rows.sort(key=lambda r: -(r["Boosters Opened"] or 0))
-    st.dataframe(
-        stats_rows,
-        use_container_width=True,
-        hide_index=True,
-        column_config={
-            "Boosters Opened": st.column_config.NumberColumn(format="%d"),
-            "Series Completed": st.column_config.NumberColumn(format="%d"),
-            "Crown %": st.column_config.NumberColumn(format="%.2f%%"),
-            "3-Star %": st.column_config.NumberColumn(format="%.2f%%"),
-            "2-Star %": st.column_config.NumberColumn(format="%.2f%%"),
-            "Alt (1/X)": st.column_config.NumberColumn(format="%d"),
-        },
-    )
+    st.code(format_numeric_leaderboard(data, "boosters_opened", "BOOSTERS OPENED LEADERBOARD"), language="text")
+
+with tab6:
+    st.code(format_numeric_leaderboard(data, "series_completed", "SERIES COMPLETED LEADERBOARD"), language="text")
+
+with tab7:
+    st.code(format_solitaire_leaderboard(data), language="text")

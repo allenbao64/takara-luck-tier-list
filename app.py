@@ -13,7 +13,7 @@ from typing import Dict, List, Optional, Tuple
 st.set_page_config(
     page_title="Takara Luck Tier List",
     page_icon="🎴",
-    layout="centered",
+    layout="wide",
     initial_sidebar_state="collapsed",
 )
 

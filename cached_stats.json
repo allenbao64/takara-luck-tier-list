@@ -1,145 +1,305 @@
 {
-  "updated_time": "dec 5 2026 at 10:00 PM ET",
+  "updated_time": "dec 5 2026 at 10:03 PM ET",
   "data": [
     {
       "name": "Allen",
       "crown_pct": 0.07,
       "crown_count": 7,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 304,
+      "crown_boosters_median": 197,
       "star3_pct": 0.46,
-      "star3_count": 49
+      "star3_count": 49,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 43,
+      "star3_boosters_median": 42,
+      "alt_boosters": 303,
+      "alt_boosters_median": 191
     },
     {
       "name": "Trey",
       "crown_pct": 0.16,
       "crown_count": 12,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 129,
+      "crown_boosters_median": 197,
       "star3_pct": 0.4,
-      "star3_count": 31
+      "star3_count": 31,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 50,
+      "star3_boosters_median": 42,
+      "alt_boosters": 220,
+      "alt_boosters_median": 191
     },
     {
       "name": "Zarky",
       "crown_pct": 0.13,
       "crown_count": 14,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 160,
+      "crown_boosters_median": 197,
       "star3_pct": 0.47,
-      "star3_count": 52
+      "star3_count": 52,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 43,
+      "star3_boosters_median": 42,
+      "alt_boosters": 159,
+      "alt_boosters_median": 191
     },
     {
       "name": "Cipher",
       "crown_pct": 0.12,
       "crown_count": 8,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 172,
+      "crown_boosters_median": 197,
       "star3_pct": 0.39,
-      "star3_count": 27
+      "star3_count": 27,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 51,
+      "star3_boosters_median": 42,
+      "alt_boosters": 137,
+      "alt_boosters_median": 191
     },
     {
       "name": "Derek",
       "crown_pct": 0.1,
       "crown_count": 9,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 198,
+      "crown_boosters_median": 197,
       "star3_pct": 0.53,
-      "star3_count": 47
+      "star3_count": 47,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 38,
+      "star3_boosters_median": 42,
+      "alt_boosters": 127,
+      "alt_boosters_median": 191
     },
     {
       "name": "Vincent",
       "crown_pct": 0.15,
       "crown_count": 14,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 137,
+      "crown_boosters_median": 197,
       "star3_pct": 0.52,
-      "star3_count": 50
+      "star3_count": 50,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 38,
+      "star3_boosters_median": 42,
+      "alt_boosters": 239,
+      "alt_boosters_median": 191
     },
     {
       "name": "Kubaf",
       "crown_pct": 0.08,
       "crown_count": 6,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 264,
+      "crown_boosters_median": 197,
       "star3_pct": 0.44,
-      "star3_count": 35
+      "star3_count": 35,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 45,
+      "star3_boosters_median": 42,
+      "alt_boosters": 263,
+      "alt_boosters_median": 191
     },
     {
       "name": "Mjora",
       "crown_pct": 0.1,
       "crown_count": 7,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 202,
+      "crown_boosters_median": 197,
       "star3_pct": 0.47,
-      "star3_count": 33
+      "star3_count": 33,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 43,
+      "star3_boosters_median": 42,
+      "alt_boosters": 706,
+      "alt_boosters_median": 191
     },
     {
       "name": "Ethan",
       "crown_pct": 0.12,
       "crown_count": 12,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 163,
+      "crown_boosters_median": 197,
       "star3_pct": 0.47,
-      "star3_count": 46
+      "star3_count": 46,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 42,
+      "star3_boosters_median": 42,
+      "alt_boosters": 139,
+      "alt_boosters_median": 191
     },
     {
       "name": "Phenom",
       "crown_pct": 0.12,
       "crown_count": 10,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 167,
+      "crown_boosters_median": 197,
       "star3_pct": 0.44,
-      "star3_count": 37
+      "star3_count": 37,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 45,
+      "star3_boosters_median": 42,
+      "alt_boosters": 104,
+      "alt_boosters_median": 191
     },
     {
       "name": "Rob",
       "crown_pct": 0.13,
       "crown_count": 14,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 155,
+      "crown_boosters_median": 197,
       "star3_pct": 0.58,
-      "star3_count": 63
+      "star3_count": 63,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 34,
+      "star3_boosters_median": 42,
+      "alt_boosters": 134,
+      "alt_boosters_median": 191
     },
     {
       "name": "Fukano",
       "crown_pct": 0.1,
       "crown_count": 9,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 193,
+      "crown_boosters_median": 197,
       "star3_pct": 0.55,
-      "star3_count": 48
+      "star3_count": 48,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 36,
+      "star3_boosters_median": 42,
+      "alt_boosters": 116,
+      "alt_boosters_median": 191
     },
     {
       "name": "Jenny",
       "crown_pct": 0.11,
       "crown_count": 11,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 178,
+      "crown_boosters_median": 197,
       "star3_pct": 0.52,
-      "star3_count": 51
+      "star3_count": 51,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 38,
+      "star3_boosters_median": 42,
+      "alt_boosters": 245,
+      "alt_boosters_median": 191
     },
     {
       "name": "Liz",
       "crown_pct": 0.11,
       "crown_count": 7,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 179,
+      "crown_boosters_median": 197,
       "star3_pct": 0.45,
-      "star3_count": 28
+      "star3_count": 28,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 45,
+      "star3_boosters_median": 42,
+      "alt_boosters": 155,
+      "alt_boosters_median": 191
     },
     {
       "name": "Fire",
       "crown_pct": 0.07,
       "crown_count": 7,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 278,
+      "crown_boosters_median": 197,
       "star3_pct": 0.48,
-      "star3_count": 47
+      "star3_count": 47,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 41,
+      "star3_boosters_median": 42,
+      "alt_boosters": 194,
+      "alt_boosters_median": 191
     },
     {
       "name": "Jackson",
       "crown_pct": 0.1,
       "crown_count": 6,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 209,
+      "crown_boosters_median": 197,
       "star3_pct": 0.58,
-      "star3_count": 36
+      "star3_count": 36,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 35,
+      "star3_boosters_median": 42,
+      "alt_boosters": 178,
+      "alt_boosters_median": 191
     },
     {
       "name": "Thomas",
       "crown_pct": 0.07,
       "crown_count": 6,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 296,
+      "crown_boosters_median": 197,
       "star3_pct": 0.57,
-      "star3_count": 51
+      "star3_count": 51,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 35,
+      "star3_boosters_median": 42,
+      "alt_boosters": 296,
+      "alt_boosters_median": 191
     },
     {
       "name": "Vinny",
       "crown_pct": 0.05,
       "crown_count": 4,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 408,
+      "crown_boosters_median": 197,
       "star3_pct": 0.44,
-      "star3_count": 36
+      "star3_count": 36,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 45,
+      "star3_boosters_median": 42,
+      "alt_boosters": 231,
+      "alt_boosters_median": 191
     },
     {
       "name": "Dida",
       "crown_pct": 0.07,
       "crown_count": 7,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 285,
+      "crown_boosters_median": 197,
       "star3_pct": 0.47,
-      "star3_count": 47
+      "star3_count": 47,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 42,
+      "star3_boosters_median": 42,
+      "alt_boosters": 181,
+      "alt_boosters_median": 191
     },
     {
       "name": "Tyler",
       "crown_pct": 0.08,
       "crown_count": 6,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 253,
+      "crown_boosters_median": 197,
       "star3_pct": 0.46,
-      "star3_count": 35
+      "star3_count": 35,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 43,
+      "star3_boosters_median": 42,
+      "alt_boosters": 168,
+      "alt_boosters_median": 191
     }
   ]
 }

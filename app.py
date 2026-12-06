@@ -22,7 +22,7 @@ st.markdown(
     """
     <style>
         .block-container {
-            max-width: 1500px;
+            max-width: 1320px;
             margin: 0 auto;
             padding-top: 3.75rem;
             padding-bottom: 3rem;
@@ -61,16 +61,15 @@ st.markdown(
             background: rgba(24, 24, 27, 0.72);
             border: 1px solid rgba(255, 255, 255, 0.09);
             border-radius: 12px;
-            padding: 0.65rem 0.7rem;
+            padding: 0.7rem 0.85rem;
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
             margin-bottom: 0.6rem;
         }
         .card-header {
-            font-size: 0.88rem;
+            font-size: 0.95rem;
             font-weight: 700;
             color: #f9fafb;
             margin-bottom: 0.15rem;
-            white-space: nowrap;
         }
         .card-median {
             font-size: 0.72rem;
@@ -769,7 +768,7 @@ with tab_luck:
         )
 
 with tab_stats:
-    s1, s2, s3, s4, s5, s6, s7 = st.columns(7, gap="small")
+    s1, s2, s3 = st.columns(3, gap="medium")
 
     with s1:
         b_rows = sorted(
@@ -777,7 +776,7 @@ with tab_stats:
             key=lambda x: (-x[1], x[0]),
         )
         render_leaderboard_card(
-            "📦 Boosters",
+            "📦 Boosters Opened",
             "",
             [(n, f"{v:,}", True) for n, v in b_rows],
             format_numeric_leaderboard(data, "boosters_opened", "BOOSTERS OPENED LEADERBOARD"),
@@ -789,7 +788,7 @@ with tab_stats:
             key=lambda x: (-x[1], x[0]),
         )
         render_leaderboard_card(
-            "📚 Series",
+            "📚 Series Completed",
             "",
             [(n, f"{v:,}", True) for n, v in ser_rows],
             format_numeric_leaderboard(data, "series_completed", "SERIES COMPLETED LEADERBOARD"),
@@ -808,13 +807,15 @@ with tab_stats:
             key=lambda x: (x[2], x[0]),
         )
         render_leaderboard_card(
-            "🃏 Solitaire",
+            "🃏 Solitaire Record",
             "",
             [(n, rec if secs < 10**9 else "No record", secs < 10**9) for n, rec, secs in sol_rows],
             format_solitaire_leaderboard(data),
         )
 
-    with s4:
+    t1, t2, t3, t4 = st.columns(4, gap="medium")
+
+    with t1:
         tr_rows = sorted(
             [(p["name"], p.get("trades")) for p in data if p.get("trades") is not None],
             key=lambda x: (-x[1], x[0]),
@@ -826,19 +827,19 @@ with tab_stats:
             format_numeric_leaderboard(data, "trades", "TRADES LEADERBOARD"),
         )
 
-    with s5:
+    with t2:
         cs_rows = sorted(
             [(p["name"], p.get("cards_sold")) for p in data if p.get("cards_sold") is not None],
             key=lambda x: (-x[1], x[0]),
         )
         render_leaderboard_card(
-            "🏷️ Sold",
+            "🏷️ Cards Sold",
             "",
             [(n, f"{v:,}", True) for n, v in cs_rows],
             format_numeric_leaderboard(data, "cards_sold", "CARDS SOLD LEADERBOARD"),
         )
 
-    with s6:
+    with t3:
         bs_rows = sorted(
             [(p["name"], p.get("best_sale")) for p in data if p.get("best_sale") is not None],
             key=lambda x: (-x[1], x[0]),
@@ -850,13 +851,13 @@ with tab_stats:
             format_numeric_leaderboard(data, "best_sale", "BEST SALE LEADERBOARD"),
         )
 
-    with s7:
+    with t4:
         aw_rows = sorted(
             [(p["name"], p.get("auctions_won")) for p in data if p.get("auctions_won") is not None],
             key=lambda x: (-x[1], x[0]),
         )
         render_leaderboard_card(
-            "🔨 Auctions",
+            "🔨 Auctions Won",
             "",
             [(n, f"{v:,}", True) for n, v in aw_rows],
             format_numeric_leaderboard(data, "auctions_won", "AUCTIONS WON LEADERBOARD"),

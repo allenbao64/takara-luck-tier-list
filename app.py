@@ -159,6 +159,28 @@ st.markdown(
             font-size: 0.85rem;
             font-weight: 500;
         }
+        .player-link-left {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .badge-pill {
+            display: inline-block;
+            width: fit-content;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.12rem 0.45rem;
+            border-radius: 999px;
+        }
+        .badge-bronze   { background: rgba(205, 127, 50, 0.18); color: #e5a973; border: 1px solid rgba(205, 127, 50, 0.35); }
+        .badge-silver   { background: rgba(203, 213, 225, 0.15); color: #e2e8f0; border: 1px solid rgba(203, 213, 225, 0.35); }
+        .badge-gold     { background: rgba(251, 191, 36, 0.16); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.35); }
+        .badge-emerald  { background: rgba(52, 211, 153, 0.15); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
+        .badge-platinum { background: rgba(125, 211, 252, 0.15); color: #bae6fd; border: 1px solid rgba(125, 211, 252, 0.35); }
+        .badge-sapphire { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
+        .badge-ruby     { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+        .badge-diamond  { background: rgba(192, 132, 252, 0.16); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.35); }
+        .badge-default  { background: rgba(161, 161, 170, 0.15); color: #d4d4d8; border: 1px solid rgba(161, 161, 170, 0.3); }
     </style>
     """,
     unsafe_allow_html=True,
@@ -329,8 +351,12 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
     m_sol = re.search(r"<dt[^>]*>Record Solitaire</dt><dd[^>]*>([^<]+)</dd>", html)
     solitaire_record = m_sol.group(1).strip() if m_sol else "-"
 
+    m_badge = re.search(r"Badge\s+([^<\"\\]+)", html)
+    badge = m_badge.group(1).strip() if m_badge else None
+
     return {
         "name": name,
+        "badge": badge,
         "crown_pct": c_pct,
         "crown_count": c_count,
         "crown_median_pct": c_med,
@@ -760,7 +786,19 @@ with tab_stats:
             format_solitaire_leaderboard(data),
         )
 
+BADGE_STYLES = {
+    "Bronze": ("🥉", "Bronze", "badge-bronze"),
+    "Argent": ("🥈", "Silver", "badge-silver"),
+    "Or": ("🥇", "Gold", "badge-gold"),
+    "Platine": ("💿", "Platinum", "badge-platinum"),
+    "Émeraude": ("💚", "Emerald", "badge-emerald"),
+    "Saphir": ("💙", "Sapphire", "badge-sapphire"),
+    "Rubis": ("❤️", "Ruby", "badge-ruby"),
+    "Diamant": ("💎", "Diamond", "badge-diamond"),
+}
+
 with tab_players:
+    badge_by_name = {p["name"]: p.get("badge") for p in data}
     sorted_players = sorted(players.items(), key=lambda x: x[0].lower())
     cards_html = []
     for name, raw_id in sorted_players:
@@ -768,10 +806,16 @@ with tab_players:
         if not pid or "PASTE_PLAYER_ID" in pid:
             continue
         profile_url = f"https://www.takara-cards.me/joueur/{pid}"
+        raw_badge = badge_by_name.get(name)
+        if raw_badge:
+            icon, label, cls = BADGE_STYLES.get(raw_badge, ("🏅", raw_badge, "badge-default"))
+            badge_html = f'<span class="badge-pill {cls}">{icon} {html_lib.escape(label)}</span>'
+        else:
+            badge_html = ""
         cards_html.append(
             f'<a class="player-link-card" href="{html_lib.escape(profile_url)}" '
             f'target="_blank" rel="noopener noreferrer">'
-            f'<span>{html_lib.escape(name)}</span>'
+            f'<span class="player-link-left"><span>{html_lib.escape(name)}</span>{badge_html}</span>'
             f'<span class="player-link-arrow">Profile ↗</span>'
             f'</a>'
         )

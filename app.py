@@ -53,38 +53,38 @@ st.markdown(
         .takara-card {
             background: rgba(24, 24, 27, 0.72);
             border: 1px solid rgba(255, 255, 255, 0.09);
-            border-radius: 14px;
-            padding: 1rem 1.05rem;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-            margin-bottom: 0.75rem;
+            border-radius: 12px;
+            padding: 0.7rem 0.85rem;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+            margin-bottom: 0.6rem;
         }
         .card-header {
-            font-size: 1.05rem;
+            font-size: 0.95rem;
             font-weight: 700;
             color: #f9fafb;
-            margin-bottom: 0.2rem;
+            margin-bottom: 0.15rem;
         }
         .card-median {
-            font-size: 0.78rem;
+            font-size: 0.72rem;
             color: #9ca3af;
-            margin-bottom: 0.85rem;
-            padding-bottom: 0.65rem;
+            margin-bottom: 0.55rem;
+            padding-bottom: 0.45rem;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
         .tier-block {
-            margin-bottom: 0.85rem;
+            margin-bottom: 0.55rem;
         }
         .tier-block:last-child {
             margin-bottom: 0;
         }
         .tier-badge {
             display: inline-block;
-            font-size: 0.72rem;
+            font-size: 0.68rem;
             font-weight: 700;
-            letter-spacing: 0.03em;
-            padding: 0.2rem 0.55rem;
-            border-radius: 6px;
-            margin-bottom: 0.35rem;
+            letter-spacing: 0.02em;
+            padding: 0.14rem 0.45rem;
+            border-radius: 5px;
+            margin-bottom: 0.2rem;
         }
         .tier-wtf  { background: rgba(251, 191, 36, 0.16); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.35); }
         .tier-god  { background: rgba(167, 139, 250, 0.16); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.35); }
@@ -96,9 +96,10 @@ st.markdown(
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0.26rem 0.35rem;
-            border-radius: 6px;
-            font-size: 0.84rem;
+            padding: 0.13rem 0.28rem;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            line-height: 1.25;
         }
         .player-row:hover {
             background: rgba(255, 255, 255, 0.04);
@@ -114,40 +115,22 @@ st.markdown(
         }
         .player-sub {
             color: #9ca3af;
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             font-weight: 400;
-            margin-left: 0.25rem;
+            margin-left: 0.2rem;
         }
         .rank-num {
             color: #9ca3af;
-            font-size: 0.78rem;
+            font-size: 0.72rem;
             font-weight: 600;
-            min-width: 1.6rem;
+            min-width: 1.45rem;
             display: inline-block;
         }
         .empty-tier {
             color: #52525b;
-            font-size: 0.76rem;
+            font-size: 0.72rem;
             font-style: italic;
-            padding-left: 0.35rem;
-        }
-        .lb-scroll {
-            max-height: 295px;
-            overflow-y: auto;
-            padding-right: 0.25rem;
-        }
-        .lb-scroll::-webkit-scrollbar {
-            width: 5px;
-        }
-        .lb-scroll::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        .lb-scroll::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.14);
-            border-radius: 999px;
-        }
-        .lb-scroll::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.28);
+            padding-left: 0.28rem;
         }
         .players-grid {
             display: grid;
@@ -684,13 +667,13 @@ def render_leaderboard_card(
             f'</div>'
         )
 
-    header_style = "" if subtitle else ' style="margin-bottom:0.75rem;padding-bottom:0.55rem;border-bottom:1px solid rgba(255,255,255,0.08);"'
+    header_style = "" if subtitle else ' style="margin-bottom:0.45rem;padding-bottom:0.4rem;border-bottom:1px solid rgba(255,255,255,0.08);"'
     sub_html = f'<div class="card-median">{html_lib.escape(subtitle)}</div>' if subtitle else ""
     card_html = (
         f'<div class="takara-card">'
         f'<div class="card-header"{header_style}>{html_lib.escape(title)}</div>'
         f'{sub_html}'
-        f'<div class="lb-scroll">{"".join(rows_html)}</div>'
+        f'{"".join(rows_html)}'
         f'</div>'
     )
     st.markdown(card_html, unsafe_allow_html=True)

@@ -1,5 +1,5 @@
 {
-  "updated_time": "dec 5 2026 at 10:03 PM ET",
+  "updated_time": "dec 5 2026 at 10:24 PM ET",
   "data": [
     {
       "name": "Allen",
@@ -51,14 +51,14 @@
       "crown_pct": 0.12,
       "crown_count": 8,
       "crown_median_pct": 0.1,
-      "crown_boosters": 172,
+      "crown_boosters": 173,
       "crown_boosters_median": 197,
       "star3_pct": 0.39,
       "star3_count": 27,
       "star3_median_pct": 0.47,
       "star3_boosters": 51,
       "star3_boosters_median": 42,
-      "alt_boosters": 137,
+      "alt_boosters": 138,
       "alt_boosters_median": 191
     },
     {
@@ -118,7 +118,7 @@
       "star3_median_pct": 0.47,
       "star3_boosters": 43,
       "star3_boosters_median": 42,
-      "alt_boosters": 706,
+      "alt_boosters": 708,
       "alt_boosters_median": 191
     },
     {
@@ -163,7 +163,7 @@
       "star3_median_pct": 0.47,
       "star3_boosters": 34,
       "star3_boosters_median": 42,
-      "alt_boosters": 134,
+      "alt_boosters": 135,
       "alt_boosters_median": 191
     },
     {
@@ -186,12 +186,12 @@
       "crown_pct": 0.11,
       "crown_count": 11,
       "crown_median_pct": 0.1,
-      "crown_boosters": 178,
+      "crown_boosters": 179,
       "crown_boosters_median": 197,
       "star3_pct": 0.52,
       "star3_count": 51,
       "star3_median_pct": 0.47,
-      "star3_boosters": 38,
+      "star3_boosters": 39,
       "star3_boosters_median": 42,
       "alt_boosters": 245,
       "alt_boosters_median": 191
@@ -201,14 +201,14 @@
       "crown_pct": 0.11,
       "crown_count": 7,
       "crown_median_pct": 0.1,
-      "crown_boosters": 179,
+      "crown_boosters": 180,
       "crown_boosters_median": 197,
       "star3_pct": 0.45,
       "star3_count": 28,
       "star3_median_pct": 0.47,
       "star3_boosters": 45,
       "star3_boosters_median": 42,
-      "alt_boosters": 155,
+      "alt_boosters": 138,
       "alt_boosters_median": 191
     },
     {
@@ -278,12 +278,12 @@
       "crown_median_pct": 0.1,
       "crown_boosters": 285,
       "crown_boosters_median": 197,
-      "star3_pct": 0.47,
-      "star3_count": 47,
+      "star3_pct": 0.49,
+      "star3_count": 49,
       "star3_median_pct": 0.47,
-      "star3_boosters": 42,
+      "star3_boosters": 41,
       "star3_boosters_median": 42,
-      "alt_boosters": 181,
+      "alt_boosters": 166,
       "alt_boosters_median": 191
     },
     {
@@ -299,6 +299,66 @@
       "star3_boosters": 43,
       "star3_boosters_median": 42,
       "alt_boosters": 168,
+      "alt_boosters_median": 191
+    },
+    {
+      "name": "Brody",
+      "crown_pct": 0.05,
+      "crown_count": 1,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 406,
+      "crown_boosters_median": 197,
+      "star3_pct": 0.39,
+      "star3_count": 8,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 51,
+      "star3_boosters_median": 42,
+      "alt_boosters": null,
+      "alt_boosters_median": null
+    },
+    {
+      "name": "Bushie",
+      "crown_pct": 0.07,
+      "crown_count": 2,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 289,
+      "crown_boosters_median": 197,
+      "star3_pct": 0.52,
+      "star3_count": 15,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 39,
+      "star3_boosters_median": 42,
+      "alt_boosters": 143,
+      "alt_boosters_median": 191
+    },
+    {
+      "name": "Fishy",
+      "crown_pct": 0.09,
+      "crown_count": 4,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 230,
+      "crown_boosters_median": 197,
+      "star3_pct": 0.44,
+      "star3_count": 20,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 46,
+      "star3_boosters_median": 42,
+      "alt_boosters": 229,
+      "alt_boosters_median": 191
+    },
+    {
+      "name": "Marvin",
+      "crown_pct": 0.05,
+      "crown_count": 2,
+      "crown_median_pct": 0.1,
+      "crown_boosters": 403,
+      "crown_boosters_median": 197,
+      "star3_pct": 0.55,
+      "star3_count": 22,
+      "star3_median_pct": 0.47,
+      "star3_boosters": 37,
+      "star3_boosters_median": 42,
+      "alt_boosters": 269,
       "alt_boosters_median": 191
     }
   ]

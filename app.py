@@ -42,13 +42,20 @@ st.markdown(
             margin-bottom: 1rem;
         }
         .updated-pill {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            height: 38px;
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 999px;
-            padding: 0.35rem 0.9rem;
-            font-size: 0.85rem;
+            padding: 0 0.9rem;
+            font-size: 0.84rem;
             color: #d1d5db;
+            margin: 0;
+        }
+        div[data-testid="stMarkdownContainer"]:has(.updated-pill),
+        div[data-testid="stMarkdownContainer"]:has(.hero-title) {
+            margin-bottom: 0 !important;
         }
         .takara-card {
             background: rgba(24, 24, 27, 0.72);
@@ -693,7 +700,9 @@ with h_title:
     st.markdown('<div class="hero-title" style="margin-bottom:0;">🎴 Takara Luck Tier List</div>', unsafe_allow_html=True)
 with h_updated:
     st.markdown(
-        f'<div style="text-align:right;"><span class="updated-pill">🕒 Last updated: <b>{html_lib.escape(st.session_state.last_updated)}</b></span></div>',
+        f'<div style="display:flex;justify-content:flex-end;align-items:center;height:38px;">'
+        f'<span class="updated-pill">🕒 Last updated: <b style="margin-left:0.25rem;">{html_lib.escape(st.session_state.last_updated)}</b></span>'
+        f'</div>',
         unsafe_allow_html=True,
     )
 with h_btn:

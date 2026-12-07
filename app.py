@@ -246,6 +246,22 @@ st.markdown(
             color: #d1d5db;
             font-variant-numeric: tabular-nums;
         }
+        .status-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem;
+            margin-top: 0.2rem;
+        }
+        .status-pill {
+            display: inline-block;
+            font-size: 0.67rem;
+            font-weight: 600;
+            padding: 0.08rem 0.38rem;
+            border-radius: 999px;
+        }
+        .status-trade    { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
+        .status-unlocked { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+        .status-locked   { background: rgba(161, 161, 170, 0.14); color: #a1a1aa; border: 1px solid rgba(161, 161, 170, 0.28); }
         .badge-default  { background: rgba(161, 161, 170, 0.15); color: #d4d4d8; border: 1px solid rgba(161, 161, 170, 0.3); }
     </style>
     """,
@@ -1011,21 +1027,29 @@ def search_single_player_cards(args: Tuple[str, str, str]) -> Dict:
 
     clean = html.replace('\\"', '"')
     entries = re.findall(
-        r'"entry":\{"id":(\d+),"name":"([^"]+)","image_url":"([^"]*)","media_title":"([^"]*)".*?"rarity":(\d+),.*?"owned_count":(\d+),"duplicate_count":(\d+)',
+        r'"entry":\{"id":(\d+),"name":"([^"]+)","image_url":"([^"]*)","media_title":"([^"]*)".*?"rarity":(\d+),.*?"locked_levels":(\[[^\]]*\]),"tradable_levels":(\[[^\]]*\]),"copy_levels":(\[[^\]]*\]).*?"owned_count":(\d+),"duplicate_count":(\d+)',
         clean,
     )
     seen = set()
     cards = []
-    for cid, cname, _img, media, rar_str, owned_str, dupes_str in entries:
+    for cid, cname, _img, media, rar_str, locked_raw, tradable_raw, copy_raw, owned_str, dupes_str in entries:
         key = (cid, rar_str)
         if key not in seen:
             seen.add(key)
+            owned = int(owned_str)
+            locked_cnt = len(json.loads(locked_raw))
+            tradable_cnt = len(json.loads(tradable_raw))
+            total_cnt = max(owned, len(json.loads(copy_raw)))
+            unlocked_cnt = max(0, total_cnt - locked_cnt - tradable_cnt)
             cards.append({
                 "name": cname,
                 "series": media,
                 "rarity": int(rar_str),
-                "owned": int(owned_str),
+                "owned": owned,
                 "dupes": int(dupes_str),
+                "locked_cnt": locked_cnt,
+                "tradable_cnt": tradable_cnt,
+                "unlocked_cnt": unlocked_cnt,
             })
     cards.sort(key=lambda c: (-c["rarity"], -c["owned"], c["name"]))
     return {"name": name, "pid": pid, "cards": cards}
@@ -1077,10 +1101,26 @@ with tab_search:
                 for c in m["cards"]:
                     rar_lbl = RARITY_LABELS.get(c["rarity"], f"R{c['rarity']}")
                     dupe_txt = f" · {c['dupes']} dupe{'s' if c['dupes'] != 1 else ''}" if c["dupes"] > 0 else ""
+                    statuses = []
+                    t_cnt = c.get("tradable_cnt", 0)
+                    u_cnt = c.get("unlocked_cnt", 0)
+                    l_cnt = c.get("locked_cnt", 0)
+                    multi = c["owned"] > 1
+                    if t_cnt > 0:
+                        lbl = f"🤝 {t_cnt} for trade" if multi else "🤝 For trade"
+                        statuses.append(f'<span class="status-pill status-trade">{lbl}</span>')
+                    if u_cnt > 0:
+                        lbl = f"🔓 {u_cnt} unlocked" if multi else "🔓 Unlocked"
+                        statuses.append(f'<span class="status-pill status-unlocked">{lbl}</span>')
+                    if l_cnt > 0:
+                        lbl = f"🔒 {l_cnt} locked" if multi else "🔒 Locked"
+                        statuses.append(f'<span class="status-pill status-locked">{lbl}</span>')
+                    status_html = f'<div class="status-row">{"".join(statuses)}</div>' if statuses else ""
                     items_html.append(
                         f'<div class="search-item">'
                         f'<div><div class="search-item-title">{html_lib.escape(c["name"])}</div>'
-                        f'<div class="search-item-series">{html_lib.escape(c["series"])}</div></div>'
+                        f'<div class="search-item-series">{html_lib.escape(c["series"])}</div>'
+                        f'{status_html}</div>'
                         f'<div class="search-item-meta"><div><b>{html_lib.escape(rar_lbl)}</b></div>'
                         f'<div>{c["owned"]} owned{dupe_txt}</div></div>'
                         f'</div>'

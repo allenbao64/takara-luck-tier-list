@@ -262,6 +262,7 @@ st.markdown(
         .status-trade    { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
         .status-unlocked { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
         .status-locked   { background: rgba(161, 161, 170, 0.14); color: #a1a1aa; border: 1px solid rgba(161, 161, 170, 0.28); }
+        .status-alt      { background: rgba(167, 139, 250, 0.18); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.42); }
         .badge-default  { background: rgba(161, 161, 170, 0.15); color: #d4d4d8; border: 1px solid rgba(161, 161, 170, 0.3); }
     </style>
     """,
@@ -1026,32 +1027,54 @@ def search_single_player_cards(args: Tuple[str, str, str]) -> Dict:
         return {"name": name, "pid": pid, "cards": []}
 
     clean = html.replace('\\"', '"')
-    entries = re.findall(
-        r'"entry":\{"id":(\d+),"name":"([^"]+)","image_url":"([^"]*)","media_title":"([^"]*)".*?"rarity":(\d+),.*?"locked_levels":(\[[^\]]*\]),"tradable_levels":(\[[^\]]*\]),"copy_levels":(\[[^\]]*\]).*?"owned_count":(\d+),"duplicate_count":(\d+)',
-        clean,
-    )
+    cg_idx = clean.find('"CardGrid"')
+    if cg_idx == -1:
+        return {"name": name, "pid": pid, "cards": []}
+    items_idx = clean.find('"items":[', cg_idx)
+    if items_idx == -1:
+        return {"name": name, "pid": pid, "cards": []}
+    try:
+        items, _ = json.JSONDecoder().raw_decode(clean, items_idx + len('"items":'))
+    except Exception:
+        return {"name": name, "pid": pid, "cards": []}
+
     seen = set()
     cards = []
-    for cid, cname, _img, media, rar_str, locked_raw, tradable_raw, copy_raw, owned_str, dupes_str in entries:
-        key = (cid, rar_str)
+    for it in items:
+        e = it.get("entry") or {}
+        cid = e.get("id")
+        cname = e.get("name")
+        if cid is None or not cname:
+            continue
+        owned_list = e.get("owned") or []
+        o0 = owned_list[0] if owned_list else {}
+        rar = e.get("rarity") or e.get("best_rarity") or o0.get("rarity") or 0
+        key = (cid, rar)
         if key not in seen:
             seen.add(key)
-            owned = int(owned_str)
-            locked_cnt = len(json.loads(locked_raw))
-            tradable_cnt = len(json.loads(tradable_raw))
-            total_cnt = max(owned, len(json.loads(copy_raw)))
+            owned = int(e.get("owned_count") or 0)
+            dupes = int(e.get("duplicate_count") or 0)
+            locked_cnt = len(o0.get("locked_levels") or [])
+            tradable_cnt = len(o0.get("tradable_levels") or [])
+            total_cnt = max(owned, len(o0.get("copy_levels") or []))
             unlocked_cnt = max(0, total_cnt - locked_cnt - tradable_cnt)
+            rank_num = e.get("rank")
+            rank_letter = e.get("rank_letter") or ""
+            is_alt = bool(rank_letter) or (isinstance(cid, int) and cid < 0)
             cards.append({
                 "name": cname,
-                "series": media,
-                "rarity": int(rar_str),
+                "series": e.get("media_title") or "",
+                "rarity": int(rar),
+                "rank": rank_num,
+                "rank_letter": rank_letter,
+                "is_alt": is_alt,
                 "owned": owned,
-                "dupes": int(dupes_str),
+                "dupes": dupes,
                 "locked_cnt": locked_cnt,
                 "tradable_cnt": tradable_cnt,
                 "unlocked_cnt": unlocked_cnt,
             })
-    cards.sort(key=lambda c: (-c["rarity"], -c["owned"], c["name"]))
+    cards.sort(key=lambda c: (-c["rarity"], -int(c["is_alt"]), -c["owned"], c["name"]))
     return {"name": name, "pid": pid, "cards": cards}
 
 
@@ -1101,7 +1124,11 @@ with tab_search:
                 for c in m["cards"]:
                     rar_lbl = RARITY_LABELS.get(c["rarity"], f"R{c['rarity']}")
                     dupe_txt = f" · {c['dupes']} dupe{'s' if c['dupes'] != 1 else ''}" if c["dupes"] > 0 else ""
+                    card_num = f"#{c['rank']}{c['rank_letter']}" if c.get("rank") is not None else ""
+                    series_line = f"{card_num} · {c['series']}" if card_num and c["series"] else (card_num or c["series"])
                     statuses = []
+                    if c.get("is_alt"):
+                        statuses.append('<span class="status-pill status-alt">✨ Alt Art</span>')
                     t_cnt = c.get("tradable_cnt", 0)
                     u_cnt = c.get("unlocked_cnt", 0)
                     l_cnt = c.get("locked_cnt", 0)
@@ -1119,7 +1146,7 @@ with tab_search:
                     items_html.append(
                         f'<div class="search-item">'
                         f'<div><div class="search-item-title">{html_lib.escape(c["name"])}</div>'
-                        f'<div class="search-item-series">{html_lib.escape(c["series"])}</div>'
+                        f'<div class="search-item-series">{html_lib.escape(series_line)}</div>'
                         f'{status_html}</div>'
                         f'<div class="search-item-meta"><div><b>{html_lib.escape(rar_lbl)}</b></div>'
                         f'<div>{c["owned"]} owned{dupe_txt}</div></div>'

@@ -1090,6 +1090,8 @@ with tab_search:
         with sc2:
             submitted = st.form_submit_button("🔍 Search Players", type="primary", use_container_width=True)
 
+    exclude_locked = st.toggle("Exclude locked cards", value=True)
+
     if submitted:
         q_clean = search_query.strip()
         if not q_clean:
@@ -1112,9 +1114,21 @@ with tab_search:
 
     if "last_search_matches" in st.session_state:
         q_shown = st.session_state.last_search_query
-        matches = st.session_state.last_search_matches
+        raw_matches = st.session_state.last_search_matches
+        matches = []
+        for m in raw_matches:
+            filtered_cards = [
+                c for c in m["cards"]
+                if not exclude_locked or (c.get("tradable_cnt", 0) > 0 or c.get("unlocked_cnt", 0) > 0)
+            ]
+            if filtered_cards:
+                matches.append({**m, "cards": filtered_cards})
+
         if not matches:
-            st.info(f"No players own a card matching **{q_shown}**.")
+            if raw_matches and exclude_locked:
+                st.info(f"No players have unlocked or tradable copies of **{q_shown}** (toggle off **Exclude locked cards** to see locked ones).")
+            else:
+                st.info(f"No players own a card matching **{q_shown}**.")
         else:
             st.caption(f"Found **{len(matches)}** player(s) with cards matching **{q_shown}**:")
             cards_html = []

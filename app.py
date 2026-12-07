@@ -5,6 +5,7 @@ import html as html_lib
 import json
 import os
 import re
+import urllib.parse
 import urllib.request
 import urllib.error
 from concurrent.futures import ThreadPoolExecutor
@@ -188,6 +189,63 @@ st.markdown(
         .badge-sapphire { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.35); }
         .badge-ruby     { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
         .badge-diamond  { background: rgba(192, 132, 252, 0.16); color: #e9d5ff; border: 1px solid rgba(192, 132, 252, 0.35); }
+        .search-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 0.7rem;
+            margin-top: 0.5rem;
+        }
+        .search-card {
+            background: rgba(24, 24, 27, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 12px;
+            padding: 0.75rem 0.85rem;
+        }
+        .search-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.45rem;
+            margin-bottom: 0.45rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .search-player-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #f9fafb;
+        }
+        .search-dex-link {
+            font-size: 0.76rem;
+            color: #60a5fa !important;
+            text-decoration: none !important;
+            font-weight: 500;
+        }
+        .search-dex-link:hover {
+            text-decoration: underline !important;
+        }
+        .search-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0;
+            font-size: 0.8rem;
+        }
+        .search-item-title {
+            color: #f3f4f6;
+            font-weight: 500;
+        }
+        .search-item-series {
+            color: #9ca3af;
+            font-size: 0.72rem;
+        }
+        .search-item-meta {
+            text-align: right;
+            white-space: nowrap;
+            font-size: 0.75rem;
+            color: #d1d5db;
+            font-variant-numeric: tabular-nums;
+        }
         .badge-default  { background: rgba(161, 161, 170, 0.15); color: #d4d4d8; border: 1px solid rgba(161, 161, 170, 0.3); }
     </style>
     """,
@@ -750,11 +808,12 @@ if not st.session_state.player_data:
 
 data = st.session_state.player_data
 
-# Four main tabs: Pull Luck, Player Stats, Mini-Games, and Players Directory
-tab_luck, tab_stats, tab_games, tab_players = st.tabs([
+# Five main tabs
+tab_luck, tab_stats, tab_games, tab_search, tab_players = st.tabs([
     "🎲 Pull Luck",
     "📊 Player Stats",
     "🎮 Mini-Games",
+    "🔍 Card Search",
     "👥 Players",
 ])
 
@@ -912,6 +971,130 @@ with tab_games:
             [(n, disp, has_rec) for n, _, disp, has_rec in mem_rows],
             "",
         )
+
+RARITY_LABELS = {
+    8: "👑 Crown",
+    7: "★★★",
+    6: "★★",
+    5: "★",
+    4: "◆◆◆◆",
+    3: "◆◆◆",
+    2: "◆◆",
+    1: "◆",
+}
+
+
+def search_single_player_cards(args: Tuple[str, str, str]) -> Dict:
+    name, raw_id, query = args
+    pid = extract_player_id(raw_id)
+    if not pid or "PASTE_PLAYER_ID" in pid:
+        return {"name": name, "pid": pid, "cards": []}
+
+    url = f"https://www.takara-cards.me/takaradex?j={pid}&q={urllib.parse.quote(query)}"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": (
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            )
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            html = resp.read().decode("utf-8", errors="replace")
+    except Exception:
+        return {"name": name, "pid": pid, "cards": [], "error": True}
+
+    if "Aucune carte avec ces filtres." in html:
+        return {"name": name, "pid": pid, "cards": []}
+
+    clean = html.replace('\\"', '"')
+    entries = re.findall(
+        r'"entry":\{"id":(\d+),"name":"([^"]+)","image_url":"([^"]*)","media_title":"([^"]*)".*?"rarity":(\d+),.*?"owned_count":(\d+),"duplicate_count":(\d+)',
+        clean,
+    )
+    seen = set()
+    cards = []
+    for cid, cname, _img, media, rar_str, owned_str, dupes_str in entries:
+        key = (cid, rar_str)
+        if key not in seen:
+            seen.add(key)
+            cards.append({
+                "name": cname,
+                "series": media,
+                "rarity": int(rar_str),
+                "owned": int(owned_str),
+                "dupes": int(dupes_str),
+            })
+    cards.sort(key=lambda c: (-c["rarity"], -c["owned"], c["name"]))
+    return {"name": name, "pid": pid, "cards": cards}
+
+
+with tab_search:
+    with st.form("card_search_form"):
+        sc1, sc2 = st.columns([4, 1], vertical_alignment="bottom")
+        with sc1:
+            search_query = st.text_input(
+                "Card or character name",
+                placeholder="e.g. Yukino, Gojo, Naruto...",
+                label_visibility="collapsed",
+            )
+        with sc2:
+            submitted = st.form_submit_button("🔍 Search Players", type="primary", use_container_width=True)
+
+    if submitted:
+        q_clean = search_query.strip()
+        if not q_clean:
+            st.warning("Enter a card or character name to search.")
+        else:
+            items = [(name, raw_id, q_clean) for name, raw_id in players.items()]
+            total = len(items) if items else 1
+            progress_bar = st.progress(0, text=f"Searching for '{q_clean}'...")
+            matches = []
+            with ThreadPoolExecutor(max_workers=8) as executor:
+                for idx, res in enumerate(executor.map(search_single_player_cards, items)):
+                    if res["cards"]:
+                        matches.append(res)
+                    progress_bar.progress((idx + 1) / total, text=f"Checked {res['name']} ({idx + 1}/{total})...")
+            progress_bar.empty()
+
+            matches.sort(key=lambda r: (-max(c["rarity"] for c in r["cards"]), -sum(c["owned"] for c in r["cards"]), r["name"]))
+            st.session_state.last_search_query = q_clean
+            st.session_state.last_search_matches = matches
+
+    if "last_search_matches" in st.session_state:
+        q_shown = st.session_state.last_search_query
+        matches = st.session_state.last_search_matches
+        if not matches:
+            st.info(f"No players own a card matching **{q_shown}**.")
+        else:
+            st.caption(f"Found **{len(matches)}** player(s) with cards matching **{q_shown}**:")
+            cards_html = []
+            for m in matches:
+                dex_url = f"https://www.takara-cards.me/takaradex?j={m['pid']}&q={urllib.parse.quote(q_shown)}"
+                items_html = []
+                for c in m["cards"]:
+                    rar_lbl = RARITY_LABELS.get(c["rarity"], f"R{c['rarity']}")
+                    dupe_txt = f" · {c['dupes']} dupe{'s' if c['dupes'] != 1 else ''}" if c["dupes"] > 0 else ""
+                    items_html.append(
+                        f'<div class="search-item">'
+                        f'<div><div class="search-item-title">{html_lib.escape(c["name"])}</div>'
+                        f'<div class="search-item-series">{html_lib.escape(c["series"])}</div></div>'
+                        f'<div class="search-item-meta"><div><b>{html_lib.escape(rar_lbl)}</b></div>'
+                        f'<div>{c["owned"]} owned{dupe_txt}</div></div>'
+                        f'</div>'
+                    )
+                cards_html.append(
+                    f'<div class="search-card">'
+                    f'<div class="search-card-header">'
+                    f'<span class="search-player-name">{html_lib.escape(m["name"])}</span>'
+                    f'<a class="search-dex-link" href="{html_lib.escape(dex_url)}" target="_blank" rel="noopener noreferrer">Takaradex ↗</a>'
+                    f'</div>'
+                    f'{"".join(items_html)}'
+                    f'</div>'
+                )
+            st.markdown(f'<div class="search-grid">{"".join(cards_html)}</div>', unsafe_allow_html=True)
 
 BADGE_STYLES = {
     "Bronze": ("🥉", "Bronze", "badge-bronze"),

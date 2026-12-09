@@ -890,6 +890,8 @@ def compute_overall_scores(data: List[Dict]) -> List[Tuple[str, float]]:
             ratios.append(p["star2_pct"] / s2_med)
         if p.get("alt_boosters"):
             ratios.append(a_med / p["alt_boosters"])
+        elif (p.get("boosters_opened") or 0) >= a_med:
+            ratios.append(0.0)
         if ratios:
             scores.append((sum(ratios) / len(ratios), p["name"]))
 

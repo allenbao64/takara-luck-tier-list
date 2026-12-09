@@ -5,6 +5,7 @@ import html as html_lib
 import json
 import os
 import re
+import time
 import urllib.parse
 import urllib.request
 import urllib.error
@@ -403,10 +404,16 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
         },
     )
 
-    try:
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            html = resp.read().decode("utf-8", errors="replace")
-    except Exception:
+    html = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                html = resp.read().decode("utf-8", errors="replace")
+            break
+        except Exception:
+            if attempt < 2:
+                time.sleep(0.5 * (attempt + 1))
+    if html is None:
         return {"name": name, "crown_pct": None, "star3_pct": None, "alt_boosters": None}
 
     m_table = re.search(
@@ -483,14 +490,16 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
 
 
 def refresh_live_stats(players_dict: Dict[str, str]) -> Tuple[List[Dict], str]:
-    """Fetches stats in parallel with a live progress bar."""
+    """Fetches stats in parallel with retries and cached fallback so no player drops out."""
     items = list(players_dict.items())
     total = len(items) if items else 1
+    prev_data = st.session_state.get("player_data") or load_cached_stats()[0]
+    prev_by_name = {p["name"]: p for p in prev_data}
     results = []
 
     progress_bar = st.progress(0, text="Connecting to Takara Cards...")
 
-    with ThreadPoolExecutor(max_workers=5) as executor:
+    with ThreadPoolExecutor(max_workers=4) as executor:
         for idx, res in enumerate(executor.map(fetch_single_player, items)):
             if (
                 res.get("crown_pct") is not None
@@ -498,6 +507,8 @@ def refresh_live_stats(players_dict: Dict[str, str]) -> Tuple[List[Dict], str]:
                 or res.get("alt_boosters") is not None
             ):
                 results.append(res)
+            elif res["name"] in prev_by_name:
+                results.append(prev_by_name[res["name"]])
             progress_bar.progress((idx + 1) / total, text=f"Refreshing {res['name']} ({idx + 1}/{total})...")
 
     progress_bar.empty()

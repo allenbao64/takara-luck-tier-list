@@ -312,6 +312,23 @@ st.markdown(
             color: #e5e7eb;
             line-height: 1.35;
         }
+        .spotlight-runners {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+            margin-top: 0.5rem;
+            padding-top: 0.45rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.76rem;
+            color: #d1d5db;
+        }
+        .spotlight-runner b {
+            color: #f9fafb;
+        }
+        .spotlight-runner span {
+            color: #9ca3af;
+            font-variant-numeric: tabular-nums;
+        }
     </style>
     """,
     unsafe_allow_html=True,
@@ -846,8 +863,10 @@ def render_leaderboard_card(
     st.markdown(card_html, unsafe_allow_html=True)
 
 
-def compute_overall_luck_extremes(data: List[Dict]) -> Tuple[Optional[Tuple[str, float]], Optional[Tuple[str, float]]]:
-    """Computes (luckiest, unluckiest) across all 4 luck categories normalized to site-wide medians."""
+def compute_overall_luck_extremes(
+    data: List[Dict],
+) -> Tuple[List[Tuple[str, float]], List[Tuple[str, float]]]:
+    """Returns (top_3_luckiest, top_3_unluckiest) normalized to site-wide medians."""
     c_med = get_median_value(data, "crown_median_pct", 0.10)
     s3_med = get_median_value(data, "star3_median_pct", 0.47)
     s2_med = get_median_value(data, "star2_median_pct", 1.00)
@@ -868,10 +887,10 @@ def compute_overall_luck_extremes(data: List[Dict]) -> Tuple[Optional[Tuple[str,
             scores.append((sum(ratios) / len(ratios), p["name"]))
 
     if not scores:
-        return None, None
+        return [], []
     scores.sort(key=lambda x: (-x[0], x[1]))
-    luckiest = (scores[0][1], scores[0][0])
-    unluckiest = (scores[-1][1], scores[-1][0])
+    luckiest = [(name, val) for val, name in scores[:3]]
+    unluckiest = [(name, val) for val, name in reversed(scores[-3:])]
     return luckiest, unluckiest
 
 
@@ -922,18 +941,27 @@ tab_luck, tab_stats, tab_games, tab_search, tab_players = st.tabs([
 ])
 
 with tab_luck:
-    luckiest, unluckiest = compute_overall_luck_extremes(data)
-    if luckiest and unluckiest:
+    luckiest_list, unluckiest_list = compute_overall_luck_extremes(data)
+    if luckiest_list and unluckiest_list:
+        def runners_html(group: List[Tuple[str, float]]) -> str:
+            medals = ["🥈", "🥉"]
+            items = [
+                f'<span class="spotlight-runner">{medals[i]} <b>{html_lib.escape(n)}</b> <span>({v:.2f}x)</span></span>'
+                for i, (n, v) in enumerate(group[1:3])
+            ]
+            return f'<div class="spotlight-runners">{"".join(items)}</div>' if items else ""
+
         sp1, sp2 = st.columns(2, gap="medium")
         with sp1:
             st.markdown(
                 f'<div class="spotlight-card spotlight-lucky">'
                 f'<div class="spotlight-top">'
                 f'<span class="spotlight-label">👑 Overall Luckiest Player</span>'
-                f'<span class="spotlight-score">{luckiest[1]:.2f}x median luck</span>'
+                f'<span class="spotlight-score">{luckiest_list[0][1]:.2f}x median luck</span>'
                 f'</div>'
-                f'<div class="spotlight-name">{html_lib.escape(luckiest[0])}</div>'
+                f'<div class="spotlight-name">🥇 {html_lib.escape(luckiest_list[0][0])}</div>'
                 f'<div class="spotlight-desc">YOU ARE NOT ALLOWED TO COMPLAIN EVER YOU MUST SHUT UP OR WE\'LL BEAT YOU UP IN AN ALLEY</div>'
+                f'{runners_html(luckiest_list)}'
                 f'</div>',
                 unsafe_allow_html=True,
             )
@@ -942,10 +970,11 @@ with tab_luck:
                 f'<div class="spotlight-card spotlight-unlucky">'
                 f'<div class="spotlight-top">'
                 f'<span class="spotlight-label">💀 Overall Unluckiest Player</span>'
-                f'<span class="spotlight-score">{unluckiest[1]:.2f}x median luck</span>'
+                f'<span class="spotlight-score">{unluckiest_list[0][1]:.2f}x median luck</span>'
                 f'</div>'
-                f'<div class="spotlight-name">{html_lib.escape(unluckiest[0])}</div>'
+                f'<div class="spotlight-name">🥇 {html_lib.escape(unluckiest_list[0][0])}</div>'
                 f'<div class="spotlight-desc">YOU POOR BABY YOU MAY COMPLAIN AS MUCH AS YOU WANT FOREVER AND EVER WE LOVE YOU</div>'
+                f'{runners_html(unluckiest_list)}'
                 f'</div>',
                 unsafe_allow_html=True,
             )

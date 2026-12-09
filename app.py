@@ -265,6 +265,53 @@ st.markdown(
         .status-locked   { background: rgba(161, 161, 170, 0.14); color: #a1a1aa; border: 1px solid rgba(161, 161, 170, 0.28); }
         .status-alt      { background: rgba(167, 139, 250, 0.18); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.42); }
         .badge-default  { background: rgba(161, 161, 170, 0.15); color: #d4d4d8; border: 1px solid rgba(161, 161, 170, 0.3); }
+        .spotlight-card {
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.85rem;
+        }
+        .spotlight-lucky {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.12), rgba(52, 211, 153, 0.08));
+            border: 1px solid rgba(251, 191, 36, 0.35);
+        }
+        .spotlight-unlucky {
+            background: linear-gradient(135deg, rgba(244, 63, 94, 0.12), rgba(167, 139, 250, 0.08));
+            border: 1px solid rgba(244, 63, 94, 0.35);
+        }
+        .spotlight-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+        .spotlight-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .spotlight-lucky .spotlight-label { color: #fcd34d; }
+        .spotlight-unlucky .spotlight-label { color: #fda4af; }
+        .spotlight-score {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: #d1d5db;
+            background: rgba(255, 255, 255, 0.07);
+            padding: 0.12rem 0.45rem;
+            border-radius: 999px;
+        }
+        .spotlight-name {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #f9fafb;
+            margin-bottom: 0.25rem;
+        }
+        .spotlight-desc {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #e5e7eb;
+            line-height: 1.35;
+        }
     </style>
     """,
     unsafe_allow_html=True,
@@ -799,6 +846,35 @@ def render_leaderboard_card(
     st.markdown(card_html, unsafe_allow_html=True)
 
 
+def compute_overall_luck_extremes(data: List[Dict]) -> Tuple[Optional[Tuple[str, float]], Optional[Tuple[str, float]]]:
+    """Computes (luckiest, unluckiest) across all 4 luck categories normalized to site-wide medians."""
+    c_med = get_median_value(data, "crown_median_pct", 0.10)
+    s3_med = get_median_value(data, "star3_median_pct", 0.47)
+    s2_med = get_median_value(data, "star2_median_pct", 1.00)
+    a_med = get_median_value(data, "alt_boosters_median", 191)
+
+    scores: List[Tuple[float, str]] = []
+    for p in data:
+        ratios = []
+        if p.get("crown_pct") is not None and c_med:
+            ratios.append(p["crown_pct"] / c_med)
+        if p.get("star3_pct") is not None and s3_med:
+            ratios.append(p["star3_pct"] / s3_med)
+        if p.get("star2_pct") is not None and s2_med:
+            ratios.append(p["star2_pct"] / s2_med)
+        if p.get("alt_boosters"):
+            ratios.append(a_med / p["alt_boosters"])
+        if ratios:
+            scores.append((sum(ratios) / len(ratios), p["name"]))
+
+    if not scores:
+        return None, None
+    scores.sort(key=lambda x: (-x[0], x[1]))
+    luckiest = (scores[0][1], scores[0][0])
+    unluckiest = (scores[-1][1], scores[-1][0])
+    return luckiest, unluckiest
+
+
 # Main UI
 players = load_players()
 
@@ -846,6 +922,34 @@ tab_luck, tab_stats, tab_games, tab_search, tab_players = st.tabs([
 ])
 
 with tab_luck:
+    luckiest, unluckiest = compute_overall_luck_extremes(data)
+    if luckiest and unluckiest:
+        sp1, sp2 = st.columns(2, gap="medium")
+        with sp1:
+            st.markdown(
+                f'<div class="spotlight-card spotlight-lucky">'
+                f'<div class="spotlight-top">'
+                f'<span class="spotlight-label">👑 Overall Luckiest Player</span>'
+                f'<span class="spotlight-score">{luckiest[1]:.2f}x median luck</span>'
+                f'</div>'
+                f'<div class="spotlight-name">{html_lib.escape(luckiest[0])}</div>'
+                f'<div class="spotlight-desc">YOU ARE NOT ALLOWED TO COMPLAIN EVER YOU MUST SHUT UP OR WE\'LL BEAT YOU UP IN AN ALLEY</div>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+        with sp2:
+            st.markdown(
+                f'<div class="spotlight-card spotlight-unlucky">'
+                f'<div class="spotlight-top">'
+                f'<span class="spotlight-label">💀 Overall Unluckiest Player</span>'
+                f'<span class="spotlight-score">{unluckiest[1]:.2f}x median luck</span>'
+                f'</div>'
+                f'<div class="spotlight-name">{html_lib.escape(unluckiest[0])}</div>'
+                f'<div class="spotlight-desc">YOU POOR BABY YOU MAY COMPLAIN AS MUCH AS YOU WANT FOREVER AND EVER WE LOVE YOU</div>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+
     c1, c2, c3, c4 = st.columns(4, gap="medium")
 
     with c1:

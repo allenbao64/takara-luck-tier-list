@@ -863,10 +863,17 @@ def render_leaderboard_card(
     st.markdown(card_html, unsafe_allow_html=True)
 
 
-def compute_overall_luck_extremes(
-    data: List[Dict],
-) -> Tuple[List[Tuple[str, float]], List[Tuple[str, float]]]:
-    """Returns (top_3_luckiest, top_3_unluckiest) normalized to site-wide medians."""
+OVERALL_TIERS = [
+    ("INSANE LUCK (1.15x+)", "YOU ARE NOT ALLOWED TO COMPLAIN EVER YOU MUST SHUT UP OR WE'LL BEAT YOU UP IN AN ALLEY", "tier-wtf", 1.15, float("inf")),
+    ("GOOD LUCK (1.05x-1.14x)", "YOU CAN COMPLAIN A LITTLE BIT. JUST A BIT. WE'RE WATCHING YOU.", "tier-good", 1.05, 1.15),
+    ("MID LUCK (0.95x-1.04x)", "mid", "tier-mid", 0.95, 1.05),
+    ("BAD LUCK (0.85x-0.94x)", "POOR BABY IT'S OKAY WE LOVE YOU YOU CAN COMPLAIN OKAY JUST NOT TOO MUCH", "tier-bad", 0.85, 0.95),
+    ("DOGSHIT LUCK (<0.85x)", "YOU POOR BABY YOU MAY COMPLAIN AS MUCH AS YOU WANT FOREVER AND EVER WE LOVE YOU", "tier-ass", 0.0, 0.85),
+]
+
+
+def compute_overall_scores(data: List[Dict]) -> List[Tuple[str, float]]:
+    """Computes each player's average luck ratio normalized to site-wide medians."""
     c_med = get_median_value(data, "crown_median_pct", 0.10)
     s3_med = get_median_value(data, "star3_median_pct", 0.47)
     s2_med = get_median_value(data, "star2_median_pct", 1.00)
@@ -886,12 +893,8 @@ def compute_overall_luck_extremes(
         if ratios:
             scores.append((sum(ratios) / len(ratios), p["name"]))
 
-    if not scores:
-        return [], []
     scores.sort(key=lambda x: (-x[0], x[1]))
-    luckiest = [(name, val) for val, name in scores[:3]]
-    unluckiest = [(name, val) for val, name in reversed(scores[-3:])]
-    return luckiest, unluckiest
+    return [(name, val) for val, name in scores]
 
 
 # Main UI
@@ -931,9 +934,10 @@ if not st.session_state.player_data:
 
 data = st.session_state.player_data
 
-# Five main tabs
-tab_luck, tab_stats, tab_games, tab_search, tab_players = st.tabs([
+# Six main tabs
+tab_luck, tab_overall, tab_stats, tab_games, tab_search, tab_players = st.tabs([
     "🎲 Pull Luck",
+    "🏆 Overall Luck",
     "📊 Player Stats",
     "🎮 Mini-Games",
     "🔍 Card Search",
@@ -941,44 +945,6 @@ tab_luck, tab_stats, tab_games, tab_search, tab_players = st.tabs([
 ])
 
 with tab_luck:
-    luckiest_list, unluckiest_list = compute_overall_luck_extremes(data)
-    if luckiest_list and unluckiest_list:
-        def runners_html(group: List[Tuple[str, float]]) -> str:
-            medals = ["🥈", "🥉"]
-            items = [
-                f'<span class="spotlight-runner">{medals[i]} <b>{html_lib.escape(n)}</b> <span>({v:.2f}x)</span></span>'
-                for i, (n, v) in enumerate(group[1:3])
-            ]
-            return f'<div class="spotlight-runners">{"".join(items)}</div>' if items else ""
-
-        sp1, sp2 = st.columns(2, gap="medium")
-        with sp1:
-            st.markdown(
-                f'<div class="spotlight-card spotlight-lucky">'
-                f'<div class="spotlight-top">'
-                f'<span class="spotlight-label">👑 Overall Luckiest Player</span>'
-                f'<span class="spotlight-score">{luckiest_list[0][1]:.2f}x median luck</span>'
-                f'</div>'
-                f'<div class="spotlight-name">🥇 {html_lib.escape(luckiest_list[0][0])}</div>'
-                f'<div class="spotlight-desc">YOU ARE NOT ALLOWED TO COMPLAIN EVER YOU MUST SHUT UP OR WE\'LL BEAT YOU UP IN AN ALLEY</div>'
-                f'{runners_html(luckiest_list)}'
-                f'</div>',
-                unsafe_allow_html=True,
-            )
-        with sp2:
-            st.markdown(
-                f'<div class="spotlight-card spotlight-unlucky">'
-                f'<div class="spotlight-top">'
-                f'<span class="spotlight-label">💀 Overall Unluckiest Player</span>'
-                f'<span class="spotlight-score">{unluckiest_list[0][1]:.2f}x median luck</span>'
-                f'</div>'
-                f'<div class="spotlight-name">🥇 {html_lib.escape(unluckiest_list[0][0])}</div>'
-                f'<div class="spotlight-desc">YOU POOR BABY YOU MAY COMPLAIN AS MUCH AS YOU WANT FOREVER AND EVER WE LOVE YOU</div>'
-                f'{runners_html(unluckiest_list)}'
-                f'</div>',
-                unsafe_allow_html=True,
-            )
-
     c1, c2, c3, c4 = st.columns(4, gap="medium")
 
     with c1:
@@ -1018,6 +984,54 @@ with tab_luck:
             build_alt_groups(data),
             format_alt_tier_list(data),
         )
+
+with tab_overall:
+    overall_scores = compute_overall_scores(data)
+    tier_buckets: Dict[str, List[Tuple[int, str, float]]] = {t[0]: [] for t in OVERALL_TIERS}
+    for rank_idx, (pname, score) in enumerate(overall_scores, 1):
+        assigned = False
+        for tname, _, _, min_v, max_v in OVERALL_TIERS:
+            if min_v <= score < max_v or (max_v == float("inf") and score >= min_v):
+                tier_buckets[tname].append((rank_idx, pname, score))
+                assigned = True
+                break
+        if not assigned:
+            tier_buckets[OVERALL_TIERS[-1][0]].append((rank_idx, pname, score))
+
+    blocks_html = []
+    for tname, tdesc, tcls, _, _ in OVERALL_TIERS:
+        items = tier_buckets[tname]
+        if items:
+            rows_html = "".join(
+                f'<div class="player-row">'
+                f'<span><span class="rank-num">#{rk}</span>'
+                f'<span class="player-name">{html_lib.escape(pname)}</span></span>'
+                f'<span class="player-val">{score:.2f}x</span>'
+                f'</div>'
+                for rk, pname, score in items
+            )
+        else:
+            rows_html = '<div class="empty-tier">—</div>'
+        blocks_html.append(
+            f'<div class="tier-block" style="margin-bottom:0.9rem;">'
+            f'<div class="tier-badge {tcls}">{html_lib.escape(tname)}</div>'
+            f'<div style="font-size:0.73rem;color:#9ca3af;font-weight:600;margin:0.1rem 0 0.35rem 0.1rem;">'
+            f'{html_lib.escape(tdesc)}'
+            f'</div>'
+            f'{rows_html}'
+            f'</div>'
+        )
+
+    _, mid_col, _ = st.columns([1, 2.4, 1])
+    with mid_col:
+        overall_html = (
+            f'<div class="takara-card">'
+            f'<div class="card-header">🏆 Overall Luck Tier List</div>'
+            f'<div class="card-median">Combined luck across Crown, 3-Star, 2-Star &amp; Alt (1.00x = site median)</div>'
+            f'{"".join(blocks_html)}'
+            f'</div>'
+        )
+        st.markdown(overall_html, unsafe_allow_html=True)
 
 with tab_stats:
     s1, s2, s3 = st.columns(3, gap="medium")

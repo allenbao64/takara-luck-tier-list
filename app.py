@@ -439,7 +439,7 @@ def parse_rarity_row(search_area: str, label: str) -> Tuple[Optional[float], Opt
 def parse_boosters_per_card(after_table: str, label_pattern: str) -> Tuple[Optional[int], Optional[int]]:
     """Extracts (boosters_per_card, median_boosters) from 'Une X tous les N boosters - médiane M'."""
     pattern = (
-        rf"{label_pattern}.*?tous les.*?"
+        rf"{label_pattern}(?:(?!tous les).)*?tous les.*?"
         r"<b[^>]*>([\d\s\u00a0\u202f]+)</b>\s*boosters.*?"
         r"médiane\s*([\d\s\u00a0\u202f]+)"
     )
@@ -486,7 +486,8 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
     )
     # Use from table start onward so React Suspense streaming chunks (e.g. ★★) are included
     table_area = html[m_table.start():] if m_table else html
-    after_table = html[m_table.end():] if m_table else html
+    tbody_end = html.find("</tbody>", m_table.end()) if m_table else -1
+    after_table = html[tbody_end:] if tbody_end != -1 else html
 
     c_pct, c_count, c_med = parse_rarity_row(table_area, "Couronne")
     s3_pct, s3_count, s3_med = parse_rarity_row(table_area, "★★★")

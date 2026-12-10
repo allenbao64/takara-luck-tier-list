@@ -411,6 +411,28 @@ def save_cached_stats(data: List[Dict], updated_time: str) -> None:
         pass
 
 
+WISHLIST_CACHE_FILE = os.path.join(os.path.dirname(__file__), "cached_wishlists.json")
+
+
+def load_cached_wishlists() -> Tuple[List[Dict], str]:
+    if os.path.exists(WISHLIST_CACHE_FILE):
+        try:
+            with open(WISHLIST_CACHE_FILE, "r", encoding="utf-8") as f:
+                obj = json.load(f)
+                return obj.get("data", []), obj.get("updated_time", "Unknown")
+        except Exception:
+            pass
+    return [], "Never (Click Refresh)"
+
+
+def save_cached_wishlists(data: List[Dict], updated_time: str) -> None:
+    try:
+        with open(WISHLIST_CACHE_FILE, "w", encoding="utf-8") as f:
+            json.dump({"updated_time": updated_time, "data": data}, f, indent=2, ensure_ascii=False)
+    except Exception:
+        pass
+
+
 def extract_player_id(identifier: str) -> str:
     match = re.search(
         r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
@@ -937,13 +959,14 @@ if not st.session_state.player_data:
 
 data = st.session_state.player_data
 
-# Six main tabs
-tab_luck, tab_overall, tab_stats, tab_games, tab_search, tab_players = st.tabs([
+# Seven main tabs
+tab_luck, tab_overall, tab_stats, tab_games, tab_search, tab_wishlists, tab_players = st.tabs([
     "🎲 Pull Luck",
     "🏆 Overall Luck",
     "📊 Player Stats",
     "🎮 Mini-Games",
     "🔍 Card Search",
+    "💝 Wishlists",
     "👥 Players",
 ])
 
@@ -1332,6 +1355,172 @@ with tab_search:
                     f'<div class="search-card-header">'
                     f'<span class="search-player-name">{html_lib.escape(m["name"])}</span>'
                     f'<a class="search-dex-link" href="{html_lib.escape(dex_url)}" target="_blank" rel="noopener noreferrer">Takaradex ↗</a>'
+                    f'</div>'
+                    f'{"".join(items_html)}'
+                    f'</div>'
+                )
+            st.markdown(f'<div class="search-grid">{"".join(cards_html)}</div>', unsafe_allow_html=True)
+
+
+def fetch_single_player_wishlist(name_and_raw_id: Tuple[str, str]) -> Dict:
+    name, raw_id = name_and_raw_id
+    pid = extract_player_id(raw_id)
+    if not pid or "PASTE_PLAYER_ID" in pid:
+        return {"name": name, "pid": pid, "items": [], "ok": False}
+
+    url = f"https://www.takara-cards.me/joueur/{pid}"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": (
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            )
+        },
+    )
+    html = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                html = resp.read().decode("utf-8", errors="replace")
+            break
+        except Exception:
+            if attempt < 2:
+                time.sleep(0.5 * (attempt + 1))
+    if html is None:
+        return {"name": name, "pid": pid, "items": [], "ok": False}
+
+    clean = html.replace('\\"', '"')
+    m = re.search(r'"id":"wishlist".*?"node":"\$L([0-9a-zA-Z]+)"', clean)
+    if not m:
+        return {"name": name, "pid": pid, "items": [], "ok": True}
+    chunk_id = m.group(1)
+    c_idx = clean.find(f"{chunk_id}:[")
+    if c_idx == -1:
+        return {"name": name, "pid": pid, "items": [], "ok": True}
+    items_idx = clean.find('"items":[', c_idx)
+    if items_idx == -1:
+        return {"name": name, "pid": pid, "items": [], "ok": True}
+    try:
+        raw_items, _ = json.JSONDecoder().raw_decode(clean, items_idx + len('"items":'))
+    except Exception:
+        return {"name": name, "pid": pid, "items": [], "ok": True}
+
+    wl_items = []
+    for it in raw_items:
+        e = it.get("entry") or {}
+        cid = e.get("id")
+        cname = e.get("name")
+        if cid is None or not cname:
+            continue
+        rar = e.get("rarity") or e.get("best_rarity") or 0
+        rank_letter = e.get("rank_letter") or ""
+        is_alt = bool(rank_letter) or (isinstance(cid, int) and cid < 0)
+        wl_items.append({
+            "name": cname,
+            "series": e.get("media_title") or "",
+            "rarity": int(rar),
+            "rank": e.get("rank"),
+            "rank_letter": rank_letter,
+            "is_alt": is_alt,
+        })
+    return {"name": name, "pid": pid, "items": wl_items, "ok": True}
+
+
+def refresh_live_wishlists(players_dict: Dict[str, str]) -> Tuple[List[Dict], str]:
+    items = list(players_dict.items())
+    total = len(items) if items else 1
+    prev_data = st.session_state.get("wishlist_data") or load_cached_wishlists()[0]
+    prev_by_name = {p["name"]: p for p in prev_data}
+    results = []
+
+    progress_bar = st.progress(0, text="Fetching wishlists from Takara Cards...")
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        for idx, res in enumerate(executor.map(fetch_single_player_wishlist, items)):
+            if res.get("ok"):
+                results.append({"name": res["name"], "pid": res["pid"], "items": res["items"]})
+            elif res["name"] in prev_by_name:
+                results.append(prev_by_name[res["name"]])
+            progress_bar.progress((idx + 1) / total, text=f"Fetched {res['name']} ({idx + 1}/{total})...")
+    progress_bar.empty()
+
+    now_toronto = datetime.datetime.now(TORONTO_TZ)
+    month_name = now_toronto.strftime("%b").lower()
+    updated_str = f"{month_name} {now_toronto.day} {now_toronto.year} at {now_toronto.strftime('%I:%M %p')} ET"
+    save_cached_wishlists(results, updated_str)
+    return results, updated_str
+
+
+with tab_wishlists:
+    if "wishlist_data" not in st.session_state or "wishlist_updated" not in st.session_state:
+        wl_cached, wl_time = load_cached_wishlists()
+        st.session_state.wishlist_data = wl_cached
+        st.session_state.wishlist_updated = wl_time
+
+    wc1, wc2, wc3 = st.columns([3.5, 2, 1.3], vertical_alignment="center")
+    with wc1:
+        wl_filter = st.text_input(
+            "Filter wishlists",
+            placeholder="Filter by player, character, or series...",
+            label_visibility="collapsed",
+        )
+    with wc2:
+        st.markdown(
+            f'<div style="display:flex;justify-content:flex-end;align-items:center;height:38px;">'
+            f'<span class="updated-pill">🕒 Wishlists: <b style="margin-left:0.25rem;">{html_lib.escape(st.session_state.wishlist_updated)}</b></span>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+    with wc3:
+        if st.button("🔄 Refresh Wishlists", use_container_width=True):
+            new_wl, new_wl_time = refresh_live_wishlists(players)
+            st.session_state.wishlist_data = new_wl
+            st.session_state.wishlist_updated = new_wl_time
+            st.rerun()
+
+    wl_data = st.session_state.wishlist_data
+    if not wl_data:
+        st.info("No wishlists cached yet. Click **🔄 Refresh Wishlists** above to load them.")
+    else:
+        fq = wl_filter.strip().lower()
+        filtered_wl = []
+        for entry in sorted(wl_data, key=lambda x: x["name"].lower()):
+            items_list = entry.get("items") or []
+            if fq:
+                player_match = fq in entry["name"].lower()
+                matched_items = items_list if player_match else [
+                    it for it in items_list
+                    if fq in it["name"].lower() or fq in (it.get("series") or "").lower()
+                ]
+            else:
+                matched_items = items_list
+            if matched_items or (not fq and items_list):
+                filtered_wl.append({**entry, "items": matched_items})
+
+        if not filtered_wl:
+            st.info(f"No wishlists match **{wl_filter.strip()}**.")
+        else:
+            cards_html = []
+            for entry in filtered_wl:
+                prof_url = f"https://www.takara-cards.me/joueur/{entry['pid']}"
+                items_html = []
+                for it in entry["items"]:
+                    rar_lbl = RARITY_LABELS.get(it["rarity"], f"R{it['rarity']}")
+                    card_num = f"#{it['rank']}{it.get('rank_letter', '')}" if it.get("rank") is not None else ""
+                    series_line = f"{card_num} · {it['series']}" if card_num and it["series"] else (card_num or it["series"])
+                    alt_pill = '<span class="status-pill status-alt" style="margin-left:0.3rem;">✨ Alt</span>' if it.get("is_alt") else ""
+                    items_html.append(
+                        f'<div class="search-item">'
+                        f'<div><div class="search-item-title">{html_lib.escape(it["name"])}{alt_pill}</div>'
+                        f'<div class="search-item-series">{html_lib.escape(series_line)}</div></div>'
+                        f'<div class="search-item-meta"><b>{html_lib.escape(rar_lbl)}</b></div>'
+                        f'</div>'
+                    )
+                cards_html.append(
+                    f'<div class="search-card">'
+                    f'<div class="search-card-header">'
+                    f'<span class="search-player-name">{html_lib.escape(entry["name"])} <span style="color:#9ca3af;font-weight:500;font-size:0.78rem;">({len(entry["items"])})</span></span>'
+                    f'<a class="search-dex-link" href="{html_lib.escape(prof_url)}" target="_blank" rel="noopener noreferrer">Profile ↗</a>'
                     f'</div>'
                     f'{"".join(items_html)}'
                     f'</div>'

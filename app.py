@@ -433,6 +433,28 @@ def save_cached_wishlists(data: List[Dict], updated_time: str) -> None:
         pass
 
 
+SERIES_CACHE_FILE = os.path.join(os.path.dirname(__file__), "cached_series.json")
+
+
+def load_cached_series() -> Tuple[List[Dict], str]:
+    if os.path.exists(SERIES_CACHE_FILE):
+        try:
+            with open(SERIES_CACHE_FILE, "r", encoding="utf-8") as f:
+                obj = json.load(f)
+                return obj.get("data", []), obj.get("updated_time", "Unknown")
+        except Exception:
+            pass
+    return [], "Never (Click Refresh)"
+
+
+def save_cached_series(data: List[Dict], updated_time: str) -> None:
+    try:
+        with open(SERIES_CACHE_FILE, "w", encoding="utf-8") as f:
+            json.dump({"updated_time": updated_time, "data": data}, f, indent=2, ensure_ascii=False)
+    except Exception:
+        pass
+
+
 def extract_player_id(identifier: str) -> str:
     match = re.search(
         r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
@@ -959,14 +981,15 @@ if not st.session_state.player_data:
 
 data = st.session_state.player_data
 
-# Seven main tabs
-tab_luck, tab_overall, tab_stats, tab_games, tab_search, tab_wishlists, tab_players = st.tabs([
+# Eight main tabs
+tab_luck, tab_overall, tab_stats, tab_games, tab_search, tab_wishlists, tab_series, tab_players = st.tabs([
     "🎲 Pull Luck",
     "🏆 Overall Luck",
     "📊 Player Stats",
     "🎮 Mini-Games",
     "🔍 Card Search",
     "💝 Wishlists",
+    "📚 Completed Series",
     "👥 Players",
 ])
 
@@ -1526,6 +1549,218 @@ with tab_wishlists:
                     f'</div>'
                 )
             st.markdown(f'<div class="search-grid">{"".join(cards_html)}</div>', unsafe_allow_html=True)
+
+
+def _fetch_url_with_retries(url: str) -> Optional[str]:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": (
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            )
+        },
+    )
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                return resp.read().decode("utf-8", errors="replace")
+        except Exception:
+            if attempt < 2:
+                time.sleep(0.5 * (attempt + 1))
+    return None
+
+
+def _decode_next_chunk_list(html: str, key_name: str) -> List[Dict]:
+    for m in re.finditer(r"self\.__next_f\.push\(\[1,(\".*?\")\]\)</script>", html, re.DOTALL):
+        s = m.group(1)
+        if key_name in s:
+            try:
+                decoded_str = json.loads(s)
+                idx = decoded_str.find(f'"{key_name}":[')
+                if idx != -1:
+                    arr, _ = json.JSONDecoder().raw_decode(decoded_str, idx + len(f'"{key_name}":'))
+                    return arr
+            except Exception:
+                continue
+    return []
+
+
+def fetch_single_player_series(name_and_raw_id: Tuple[str, str]) -> Dict:
+    name, raw_id = name_and_raw_id
+    pid = extract_player_id(raw_id)
+    if not pid or "PASTE_PLAYER_ID" in pid:
+        return {"name": name, "pid": pid, "completed": [], "missing": [], "missing_total": 0, "ok": False}
+
+    url_comp = f"https://www.takara-cards.me/takaradex?j={pid}&v=licences"
+    url_miss = f"https://www.takara-cards.me/takaradex?j={pid}&v=licences&f=missing"
+
+    html_comp = _fetch_url_with_retries(url_comp)
+    html_miss = _fetch_url_with_retries(url_miss)
+    if html_comp is None and html_miss is None:
+        return {"name": name, "pid": pid, "completed": [], "missing": [], "missing_total": 0, "ok": False}
+
+    completed = []
+    if html_comp:
+        for it in _decode_next_chunk_list(html_comp, "licences"):
+            title = it.get("media_title")
+            if title:
+                completed.append({"title": title, "cards": int(it.get("cards") or 0)})
+
+    missing = []
+    missing_total = 0
+    if html_miss:
+        m_tot = re.search(r'"children":\["(\d+)"," ","licences"\]', html_miss.replace('\\"', '"'))
+        if m_tot:
+            missing_total = int(m_tot.group(1))
+        for it in _decode_next_chunk_list(html_miss, "rows"):
+            title = it.get("media_title")
+            if title:
+                owned = int(it.get("owned") or 0)
+                total = int(it.get("total") or 0)
+                missing.append({"title": title, "owned": owned, "total": total, "missing": max(0, total - owned)})
+        if not missing_total:
+            missing_total = len(missing)
+
+    return {
+        "name": name,
+        "pid": pid,
+        "completed": completed,
+        "missing": missing,
+        "missing_total": missing_total,
+        "ok": True,
+    }
+
+
+def refresh_live_series(players_dict: Dict[str, str]) -> Tuple[List[Dict], str]:
+    items = list(players_dict.items())
+    total = len(items) if items else 1
+    prev_data = st.session_state.get("series_data") or load_cached_series()[0]
+    prev_by_name = {p["name"]: p for p in prev_data}
+    results = []
+
+    progress_bar = st.progress(0, text="Fetching series from Takara Cards...")
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        for idx, res in enumerate(executor.map(fetch_single_player_series, items)):
+            if res.get("ok"):
+                results.append({
+                    "name": res["name"],
+                    "pid": res["pid"],
+                    "completed": res["completed"],
+                    "missing": res["missing"],
+                    "missing_total": res["missing_total"],
+                })
+            elif res["name"] in prev_by_name:
+                results.append(prev_by_name[res["name"]])
+            progress_bar.progress((idx + 1) / total, text=f"Fetched {res['name']} ({idx + 1}/{total})...")
+    progress_bar.empty()
+
+    now_toronto = datetime.datetime.now(TORONTO_TZ)
+    month_name = now_toronto.strftime("%b").lower()
+    updated_str = f"{month_name} {now_toronto.day} {now_toronto.year} at {now_toronto.strftime('%I:%M %p')} ET"
+    save_cached_series(results, updated_str)
+    return results, updated_str
+
+
+with tab_series:
+    if "series_data" not in st.session_state or "series_updated" not in st.session_state:
+        ser_cached, ser_time = load_cached_series()
+        st.session_state.series_data = ser_cached
+        st.session_state.series_updated = ser_time
+
+    sc_col1, sc_col2, sc_col3 = st.columns([3.5, 2, 1.3], vertical_alignment="center")
+    with sc_col1:
+        ser_filter = st.text_input(
+            "Filter series",
+            placeholder="Filter by player or series name...",
+            label_visibility="collapsed",
+        )
+    with sc_col2:
+        st.markdown(
+            f'<div style="display:flex;justify-content:flex-end;align-items:center;height:38px;">'
+            f'<span class="updated-pill">🕒 Series: <b style="margin-left:0.25rem;">{html_lib.escape(st.session_state.series_updated)}</b></span>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+    with sc_col3:
+        if st.button("🔄 Refresh Series", use_container_width=True):
+            new_ser, new_ser_time = refresh_live_series(players)
+            st.session_state.series_data = new_ser
+            st.session_state.series_updated = new_ser_time
+            st.rerun()
+
+    ser_data = st.session_state.series_data
+    if not ser_data:
+        st.info("No series cached yet. Click **🔄 Refresh Series** above to load them.")
+    else:
+        fq = ser_filter.strip().lower()
+        sorted_ser = sorted(ser_data, key=lambda x: (-len(x.get("completed") or []), x["name"].lower()))
+        shown_count = 0
+        for entry in sorted_ser:
+            comp_list = entry.get("completed") or []
+            miss_list = entry.get("missing") or []
+            if fq:
+                player_match = fq in entry["name"].lower()
+                if not player_match:
+                    comp_list = [c for c in comp_list if fq in c["title"].lower()]
+                    miss_list = [m for m in miss_list if fq in m["title"].lower()]
+                    if not comp_list and not miss_list:
+                        continue
+
+            shown_count += 1
+            miss_tot = entry.get("missing_total", len(miss_list))
+            exp_label = f"{entry['name']} — {len(entry.get('completed') or [])} completed · {miss_tot} missing/in progress"
+            with st.expander(exp_label, expanded=False):
+                col_c, col_m = st.columns(2, gap="medium")
+                url_c = f"https://www.takara-cards.me/takaradex?j={entry['pid']}&v=licences"
+                url_m = f"https://www.takara-cards.me/takaradex?j={entry['pid']}&v=licences&f=missing"
+
+                with col_c:
+                    if comp_list:
+                        rows_html = "".join(
+                            f'<div class="player-row">'
+                            f'<span class="player-name">{html_lib.escape(c["title"])}</span>'
+                            f'<span class="player-val">{c["cards"]} cards</span>'
+                            f'</div>'
+                            for c in comp_list
+                        )
+                    else:
+                        rows_html = '<div class="empty-tier">No completed series</div>'
+                    st.markdown(
+                        f'<div class="takara-card">'
+                        f'<div class="search-card-header">'
+                        f'<span class="search-player-name">✅ Completed ({len(comp_list)})</span>'
+                        f'<a class="search-dex-link" href="{html_lib.escape(url_c)}" target="_blank" rel="noopener noreferrer">View all ↗</a>'
+                        f'</div>'
+                        f'{rows_html}'
+                        f'</div>',
+                        unsafe_allow_html=True,
+                    )
+
+                with col_m:
+                    if miss_list:
+                        rows_html = "".join(
+                            f'<div class="player-row">'
+                            f'<span class="player-name">{html_lib.escape(m["title"])}</span>'
+                            f'<span class="player-val">{m["owned"]}/{m["total"]} <span class="player-sub">({m["missing"]} missing)</span></span>'
+                            f'</div>'
+                            for m in miss_list
+                        )
+                    else:
+                        rows_html = '<div class="empty-tier">No missing series</div>'
+                    st.markdown(
+                        f'<div class="takara-card">'
+                        f'<div class="search-card-header">'
+                        f'<span class="search-player-name">⏳ Missing / In Progress (Top {len(miss_list)} of {miss_tot})</span>'
+                        f'<a class="search-dex-link" href="{html_lib.escape(url_m)}" target="_blank" rel="noopener noreferrer">View all ↗</a>'
+                        f'</div>'
+                        f'{rows_html}'
+                        f'</div>',
+                        unsafe_allow_html=True,
+                    )
+
+        if not shown_count:
+            st.info(f"No players or series match **{ser_filter.strip()}**.")
 
 BADGE_STYLES = {
     "Bronze": ("🥉", "Bronze", "badge-bronze"),

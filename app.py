@@ -598,35 +598,190 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
     }
 
 
-def refresh_live_stats(players_dict: Dict[str, str]) -> Tuple[List[Dict], str]:
-    """Fetches stats in parallel with retries and cached fallback so no player drops out."""
+def _fetch_url_with_retries(url: str) -> Optional[str]:
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": (
+                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            )
+        },
+    )
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                return resp.read().decode("utf-8", errors="replace")
+        except Exception:
+            if attempt < 2:
+                time.sleep(0.5 * (attempt + 1))
+    return None
+
+
+def _decode_next_chunk_list(html: str, key_name: str) -> List[Dict]:
+    for m in re.finditer(r"self\.__next_f\.push\(\[1,(\".*?\")\]\)</script>", html, re.DOTALL):
+        s = m.group(1)
+        if key_name in s:
+            try:
+                decoded_str = json.loads(s)
+                idx = decoded_str.find(f'"{key_name}":[')
+                if idx != -1:
+                    arr, _ = json.JSONDecoder().raw_decode(decoded_str, idx + len(f'"{key_name}":'))
+                    return arr
+            except Exception:
+                continue
+    return []
+
+
+def fetch_single_player_wishlist(name_and_raw_id: Tuple[str, str]) -> Dict:
+    name, raw_id = name_and_raw_id
+    pid = extract_player_id(raw_id)
+    if not pid or "PASTE_PLAYER_ID" in pid:
+        return {"name": name, "pid": pid, "items": [], "ok": False}
+
+    html = _fetch_url_with_retries(f"https://www.takara-cards.me/joueur/{pid}")
+    if html is None:
+        return {"name": name, "pid": pid, "items": [], "ok": False}
+
+    clean = html.replace('\\"', '"')
+    m = re.search(r'"id":"wishlist".*?"node":"\$L([0-9a-zA-Z]+)"', clean)
+    if not m:
+        return {"name": name, "pid": pid, "items": [], "ok": True}
+    chunk_id = m.group(1)
+    c_idx = clean.find(f"{chunk_id}:[")
+    if c_idx == -1:
+        return {"name": name, "pid": pid, "items": [], "ok": True}
+    items_idx = clean.find('"items":[', c_idx)
+    if items_idx == -1:
+        return {"name": name, "pid": pid, "items": [], "ok": True}
+    try:
+        raw_items, _ = json.JSONDecoder().raw_decode(clean, items_idx + len('"items":'))
+    except Exception:
+        return {"name": name, "pid": pid, "items": [], "ok": True}
+
+    wl_items = []
+    for it in raw_items:
+        e = it.get("entry") or {}
+        cid = e.get("id")
+        cname = e.get("name")
+        if cid is None or not cname:
+            continue
+        rar = e.get("rarity") or e.get("best_rarity") or 0
+        rank_letter = e.get("rank_letter") or ""
+        is_alt = bool(rank_letter) or (isinstance(cid, int) and cid < 0)
+        wl_items.append({
+            "name": cname,
+            "series": e.get("media_title") or "",
+            "rarity": int(rar),
+            "rank": e.get("rank"),
+            "rank_letter": rank_letter,
+            "is_alt": is_alt,
+        })
+    return {"name": name, "pid": pid, "items": wl_items, "ok": True}
+
+
+def fetch_single_player_series(name_and_raw_id: Tuple[str, str]) -> Dict:
+    name, raw_id = name_and_raw_id
+    pid = extract_player_id(raw_id)
+    if not pid or "PASTE_PLAYER_ID" in pid:
+        return {"name": name, "pid": pid, "completed": [], "missing": [], "missing_total": 0, "ok": False}
+
+    html_comp = _fetch_url_with_retries(f"https://www.takara-cards.me/takaradex?j={pid}&v=licences")
+    html_miss = _fetch_url_with_retries(f"https://www.takara-cards.me/takaradex?j={pid}&v=licences&f=missing")
+    if html_comp is None and html_miss is None:
+        return {"name": name, "pid": pid, "completed": [], "missing": [], "missing_total": 0, "ok": False}
+
+    completed = []
+    if html_comp:
+        for it in _decode_next_chunk_list(html_comp, "licences"):
+            title = it.get("media_title")
+            if title:
+                completed.append({"title": title, "cards": int(it.get("cards") or 0)})
+
+    missing = []
+    missing_total = 0
+    if html_miss:
+        m_tot = re.search(r'"children":\["(\d+)"," ","licences"\]', html_miss.replace('\\"', '"'))
+        if m_tot:
+            missing_total = int(m_tot.group(1))
+        for it in _decode_next_chunk_list(html_miss, "rows"):
+            title = it.get("media_title")
+            if title:
+                owned = int(it.get("owned") or 0)
+                total = int(it.get("total") or 0)
+                missing.append({"title": title, "owned": owned, "total": total, "missing": max(0, total - owned)})
+        if not missing_total:
+            missing_total = len(missing)
+
+    return {
+        "name": name,
+        "pid": pid,
+        "completed": completed,
+        "missing": missing,
+        "missing_total": missing_total,
+        "ok": True,
+    }
+
+
+def _fetch_all_for_player(name_and_raw_id: Tuple[str, str]) -> Tuple[Dict, Dict, Dict]:
+    return (
+        fetch_single_player(name_and_raw_id),
+        fetch_single_player_wishlist(name_and_raw_id),
+        fetch_single_player_series(name_and_raw_id),
+    )
+
+
+def refresh_all_data(players_dict: Dict[str, str]) -> Tuple[List[Dict], List[Dict], List[Dict], str]:
+    """Refreshes stats, wishlists, and series for all players with retries and cached fallback."""
     items = list(players_dict.items())
     total = len(items) if items else 1
-    prev_data = st.session_state.get("player_data") or load_cached_stats()[0]
-    prev_by_name = {p["name"]: p for p in prev_data}
-    results = []
 
+    prev_stats = {p["name"]: p for p in (st.session_state.get("player_data") or load_cached_stats()[0])}
+    prev_wl = {p["name"]: p for p in (st.session_state.get("wishlist_data") or load_cached_wishlists()[0])}
+    prev_ser = {p["name"]: p for p in (st.session_state.get("series_data") or load_cached_series()[0])}
+
+    stats_res, wl_res, ser_res = [], [], []
     progress_bar = st.progress(0, text="Connecting to Takara Cards...")
 
     with ThreadPoolExecutor(max_workers=4) as executor:
-        for idx, res in enumerate(executor.map(fetch_single_player, items)):
+        for idx, (st_r, wl_r, sr_r) in enumerate(executor.map(_fetch_all_for_player, items)):
+            pname = st_r["name"]
             if (
-                res.get("crown_pct") is not None
-                or res.get("star3_pct") is not None
-                or res.get("alt_boosters") is not None
+                st_r.get("crown_pct") is not None
+                or st_r.get("star3_pct") is not None
+                or st_r.get("alt_boosters") is not None
             ):
-                results.append(res)
-            elif res["name"] in prev_by_name:
-                results.append(prev_by_name[res["name"]])
-            progress_bar.progress((idx + 1) / total, text=f"Refreshing {res['name']} ({idx + 1}/{total})...")
+                stats_res.append(st_r)
+            elif pname in prev_stats:
+                stats_res.append(prev_stats[pname])
+
+            if wl_r.get("ok"):
+                wl_res.append({"name": wl_r["name"], "pid": wl_r["pid"], "items": wl_r["items"]})
+            elif pname in prev_wl:
+                wl_res.append(prev_wl[pname])
+
+            if sr_r.get("ok"):
+                ser_res.append({
+                    "name": sr_r["name"],
+                    "pid": sr_r["pid"],
+                    "completed": sr_r["completed"],
+                    "missing": sr_r["missing"],
+                    "missing_total": sr_r["missing_total"],
+                })
+            elif pname in prev_ser:
+                ser_res.append(prev_ser[pname])
+
+            progress_bar.progress((idx + 1) / total, text=f"Refreshing {pname} ({idx + 1}/{total})...")
 
     progress_bar.empty()
     now_toronto = datetime.datetime.now(TORONTO_TZ)
     month_name = now_toronto.strftime("%b").lower()
     updated_str = f"{month_name} {now_toronto.day} {now_toronto.year} at {now_toronto.strftime('%I:%M %p')} ET"
 
-    save_cached_stats(results, updated_str)
-    return results, updated_str
+    save_cached_stats(stats_res, updated_str)
+    save_cached_wishlists(wl_res, updated_str)
+    save_cached_series(ser_res, updated_str)
+    return stats_res, wl_res, ser_res, updated_str
 
 
 TIER_CONFIG = {
@@ -951,6 +1106,10 @@ if "player_data" not in st.session_state or "last_updated" not in st.session_sta
     cached_data, cached_time = load_cached_stats()
     st.session_state.player_data = cached_data
     st.session_state.last_updated = cached_time
+if "wishlist_data" not in st.session_state:
+    st.session_state.wishlist_data = load_cached_wishlists()[0]
+if "series_data" not in st.session_state:
+    st.session_state.series_data = load_cached_series()[0]
 
 # Header + top-right controls row
 h_title, h_updated, h_btn = st.columns([5, 3, 1.4], vertical_alignment="center")
@@ -965,16 +1124,20 @@ with h_updated:
     )
 with h_btn:
     if st.button("🔄 Refresh Data", use_container_width=True, type="primary"):
-        new_data, new_time = refresh_live_stats(players)
-        st.session_state.player_data = new_data
+        new_stats, new_wl, new_ser, new_time = refresh_all_data(players)
+        st.session_state.player_data = new_stats
+        st.session_state.wishlist_data = new_wl
+        st.session_state.series_data = new_ser
         st.session_state.last_updated = new_time
         st.rerun()
 
 if not st.session_state.player_data:
     st.info("No stats cached yet. Click below to fetch the initial data.")
     if st.button("Fetch Initial Stats", type="primary"):
-        new_data, new_time = refresh_live_stats(players)
-        st.session_state.player_data = new_data
+        new_stats, new_wl, new_ser, new_time = refresh_all_data(players)
+        st.session_state.player_data = new_stats
+        st.session_state.wishlist_data = new_wl
+        st.session_state.series_data = new_ser
         st.session_state.last_updated = new_time
         st.rerun()
     st.stop()
@@ -1385,125 +1548,16 @@ with tab_search:
             st.markdown(f'<div class="search-grid">{"".join(cards_html)}</div>', unsafe_allow_html=True)
 
 
-def fetch_single_player_wishlist(name_and_raw_id: Tuple[str, str]) -> Dict:
-    name, raw_id = name_and_raw_id
-    pid = extract_player_id(raw_id)
-    if not pid or "PASTE_PLAYER_ID" in pid:
-        return {"name": name, "pid": pid, "items": [], "ok": False}
-
-    url = f"https://www.takara-cards.me/joueur/{pid}"
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": (
-                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-            )
-        },
-    )
-    html = None
-    for attempt in range(3):
-        try:
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                html = resp.read().decode("utf-8", errors="replace")
-            break
-        except Exception:
-            if attempt < 2:
-                time.sleep(0.5 * (attempt + 1))
-    if html is None:
-        return {"name": name, "pid": pid, "items": [], "ok": False}
-
-    clean = html.replace('\\"', '"')
-    m = re.search(r'"id":"wishlist".*?"node":"\$L([0-9a-zA-Z]+)"', clean)
-    if not m:
-        return {"name": name, "pid": pid, "items": [], "ok": True}
-    chunk_id = m.group(1)
-    c_idx = clean.find(f"{chunk_id}:[")
-    if c_idx == -1:
-        return {"name": name, "pid": pid, "items": [], "ok": True}
-    items_idx = clean.find('"items":[', c_idx)
-    if items_idx == -1:
-        return {"name": name, "pid": pid, "items": [], "ok": True}
-    try:
-        raw_items, _ = json.JSONDecoder().raw_decode(clean, items_idx + len('"items":'))
-    except Exception:
-        return {"name": name, "pid": pid, "items": [], "ok": True}
-
-    wl_items = []
-    for it in raw_items:
-        e = it.get("entry") or {}
-        cid = e.get("id")
-        cname = e.get("name")
-        if cid is None or not cname:
-            continue
-        rar = e.get("rarity") or e.get("best_rarity") or 0
-        rank_letter = e.get("rank_letter") or ""
-        is_alt = bool(rank_letter) or (isinstance(cid, int) and cid < 0)
-        wl_items.append({
-            "name": cname,
-            "series": e.get("media_title") or "",
-            "rarity": int(rar),
-            "rank": e.get("rank"),
-            "rank_letter": rank_letter,
-            "is_alt": is_alt,
-        })
-    return {"name": name, "pid": pid, "items": wl_items, "ok": True}
-
-
-def refresh_live_wishlists(players_dict: Dict[str, str]) -> Tuple[List[Dict], str]:
-    items = list(players_dict.items())
-    total = len(items) if items else 1
-    prev_data = st.session_state.get("wishlist_data") or load_cached_wishlists()[0]
-    prev_by_name = {p["name"]: p for p in prev_data}
-    results = []
-
-    progress_bar = st.progress(0, text="Fetching wishlists from Takara Cards...")
-    with ThreadPoolExecutor(max_workers=4) as executor:
-        for idx, res in enumerate(executor.map(fetch_single_player_wishlist, items)):
-            if res.get("ok"):
-                results.append({"name": res["name"], "pid": res["pid"], "items": res["items"]})
-            elif res["name"] in prev_by_name:
-                results.append(prev_by_name[res["name"]])
-            progress_bar.progress((idx + 1) / total, text=f"Fetched {res['name']} ({idx + 1}/{total})...")
-    progress_bar.empty()
-
-    now_toronto = datetime.datetime.now(TORONTO_TZ)
-    month_name = now_toronto.strftime("%b").lower()
-    updated_str = f"{month_name} {now_toronto.day} {now_toronto.year} at {now_toronto.strftime('%I:%M %p')} ET"
-    save_cached_wishlists(results, updated_str)
-    return results, updated_str
-
-
 with tab_wishlists:
-    if "wishlist_data" not in st.session_state or "wishlist_updated" not in st.session_state:
-        wl_cached, wl_time = load_cached_wishlists()
-        st.session_state.wishlist_data = wl_cached
-        st.session_state.wishlist_updated = wl_time
-
-    wc1, wc2, wc3 = st.columns([3.5, 2, 1.3], vertical_alignment="center")
-    with wc1:
-        wl_filter = st.text_input(
-            "Filter wishlists",
-            placeholder="Filter by player, character, or series...",
-            label_visibility="collapsed",
-        )
-    with wc2:
-        st.markdown(
-            f'<div style="display:flex;justify-content:flex-end;align-items:center;height:38px;">'
-            f'<span class="updated-pill">🕒 Wishlists: <b style="margin-left:0.25rem;">{html_lib.escape(st.session_state.wishlist_updated)}</b></span>'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
-    with wc3:
-        if st.button("🔄 Refresh Wishlists", use_container_width=True):
-            new_wl, new_wl_time = refresh_live_wishlists(players)
-            st.session_state.wishlist_data = new_wl
-            st.session_state.wishlist_updated = new_wl_time
-            st.rerun()
+    wl_filter = st.text_input(
+        "Filter wishlists",
+        placeholder="Filter by player, character, or series...",
+        label_visibility="collapsed",
+    )
 
     wl_data = st.session_state.wishlist_data
     if not wl_data:
-        st.info("No wishlists cached yet. Click **🔄 Refresh Wishlists** above to load them.")
+        st.info("No wishlists cached yet. Click **🔄 Refresh Data** at the top right to load them.")
     else:
         fq = wl_filter.strip().lower()
         filtered_wl = []
@@ -1551,147 +1605,16 @@ with tab_wishlists:
             st.markdown(f'<div class="search-grid">{"".join(cards_html)}</div>', unsafe_allow_html=True)
 
 
-def _fetch_url_with_retries(url: str) -> Optional[str]:
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": (
-                "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
-                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-            )
-        },
-    )
-    for attempt in range(3):
-        try:
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                return resp.read().decode("utf-8", errors="replace")
-        except Exception:
-            if attempt < 2:
-                time.sleep(0.5 * (attempt + 1))
-    return None
-
-
-def _decode_next_chunk_list(html: str, key_name: str) -> List[Dict]:
-    for m in re.finditer(r"self\.__next_f\.push\(\[1,(\".*?\")\]\)</script>", html, re.DOTALL):
-        s = m.group(1)
-        if key_name in s:
-            try:
-                decoded_str = json.loads(s)
-                idx = decoded_str.find(f'"{key_name}":[')
-                if idx != -1:
-                    arr, _ = json.JSONDecoder().raw_decode(decoded_str, idx + len(f'"{key_name}":'))
-                    return arr
-            except Exception:
-                continue
-    return []
-
-
-def fetch_single_player_series(name_and_raw_id: Tuple[str, str]) -> Dict:
-    name, raw_id = name_and_raw_id
-    pid = extract_player_id(raw_id)
-    if not pid or "PASTE_PLAYER_ID" in pid:
-        return {"name": name, "pid": pid, "completed": [], "missing": [], "missing_total": 0, "ok": False}
-
-    url_comp = f"https://www.takara-cards.me/takaradex?j={pid}&v=licences"
-    url_miss = f"https://www.takara-cards.me/takaradex?j={pid}&v=licences&f=missing"
-
-    html_comp = _fetch_url_with_retries(url_comp)
-    html_miss = _fetch_url_with_retries(url_miss)
-    if html_comp is None and html_miss is None:
-        return {"name": name, "pid": pid, "completed": [], "missing": [], "missing_total": 0, "ok": False}
-
-    completed = []
-    if html_comp:
-        for it in _decode_next_chunk_list(html_comp, "licences"):
-            title = it.get("media_title")
-            if title:
-                completed.append({"title": title, "cards": int(it.get("cards") or 0)})
-
-    missing = []
-    missing_total = 0
-    if html_miss:
-        m_tot = re.search(r'"children":\["(\d+)"," ","licences"\]', html_miss.replace('\\"', '"'))
-        if m_tot:
-            missing_total = int(m_tot.group(1))
-        for it in _decode_next_chunk_list(html_miss, "rows"):
-            title = it.get("media_title")
-            if title:
-                owned = int(it.get("owned") or 0)
-                total = int(it.get("total") or 0)
-                missing.append({"title": title, "owned": owned, "total": total, "missing": max(0, total - owned)})
-        if not missing_total:
-            missing_total = len(missing)
-
-    return {
-        "name": name,
-        "pid": pid,
-        "completed": completed,
-        "missing": missing,
-        "missing_total": missing_total,
-        "ok": True,
-    }
-
-
-def refresh_live_series(players_dict: Dict[str, str]) -> Tuple[List[Dict], str]:
-    items = list(players_dict.items())
-    total = len(items) if items else 1
-    prev_data = st.session_state.get("series_data") or load_cached_series()[0]
-    prev_by_name = {p["name"]: p for p in prev_data}
-    results = []
-
-    progress_bar = st.progress(0, text="Fetching series from Takara Cards...")
-    with ThreadPoolExecutor(max_workers=4) as executor:
-        for idx, res in enumerate(executor.map(fetch_single_player_series, items)):
-            if res.get("ok"):
-                results.append({
-                    "name": res["name"],
-                    "pid": res["pid"],
-                    "completed": res["completed"],
-                    "missing": res["missing"],
-                    "missing_total": res["missing_total"],
-                })
-            elif res["name"] in prev_by_name:
-                results.append(prev_by_name[res["name"]])
-            progress_bar.progress((idx + 1) / total, text=f"Fetched {res['name']} ({idx + 1}/{total})...")
-    progress_bar.empty()
-
-    now_toronto = datetime.datetime.now(TORONTO_TZ)
-    month_name = now_toronto.strftime("%b").lower()
-    updated_str = f"{month_name} {now_toronto.day} {now_toronto.year} at {now_toronto.strftime('%I:%M %p')} ET"
-    save_cached_series(results, updated_str)
-    return results, updated_str
-
-
 with tab_series:
-    if "series_data" not in st.session_state or "series_updated" not in st.session_state:
-        ser_cached, ser_time = load_cached_series()
-        st.session_state.series_data = ser_cached
-        st.session_state.series_updated = ser_time
-
-    sc_col1, sc_col2, sc_col3 = st.columns([3.5, 2, 1.3], vertical_alignment="center")
-    with sc_col1:
-        ser_filter = st.text_input(
-            "Filter series",
-            placeholder="Filter by player or series name...",
-            label_visibility="collapsed",
-        )
-    with sc_col2:
-        st.markdown(
-            f'<div style="display:flex;justify-content:flex-end;align-items:center;height:38px;">'
-            f'<span class="updated-pill">🕒 Series: <b style="margin-left:0.25rem;">{html_lib.escape(st.session_state.series_updated)}</b></span>'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
-    with sc_col3:
-        if st.button("🔄 Refresh Series", use_container_width=True):
-            new_ser, new_ser_time = refresh_live_series(players)
-            st.session_state.series_data = new_ser
-            st.session_state.series_updated = new_ser_time
-            st.rerun()
+    ser_filter = st.text_input(
+        "Filter series",
+        placeholder="Filter by player or series name...",
+        label_visibility="collapsed",
+    )
 
     ser_data = st.session_state.series_data
     if not ser_data:
-        st.info("No series cached yet. Click **🔄 Refresh Series** above to load them.")
+        st.info("No series cached yet. Click **🔄 Refresh Data** at the top right to load them.")
     else:
         fq = ser_filter.strip().lower()
         sorted_ser = sorted(ser_data, key=lambda x: (-len(x.get("completed") or []), x["name"].lower()))

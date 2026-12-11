@@ -539,7 +539,7 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
 
     c_boosters, c_boosters_med = parse_boosters_per_card(after_table, r"<span class=\"sr-only\">Couronne</span>")
     s_boosters, s_boosters_med = parse_boosters_per_card(after_table, r"<span class=\"sr-only\">★★★</span>")
-    a_boosters, a_boosters_med = parse_boosters_per_card(after_table, r"<b[^>]*>alt</b>")
+    a_boosters, a_boosters_med = parse_boosters_per_card(after_table, r"<b[^>]*>(?:alt|carte alternative)</b>")
 
     m_boosters = re.search(r"<b[^>]*>([\d\s\u00a0\u202f]+)</b>(?:\s|<!--\s*-->)*boosters ouverts", html)
     boosters_opened = int(re.sub(r"\s+", "", m_boosters.group(1))) if m_boosters else None

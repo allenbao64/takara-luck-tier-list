@@ -1457,23 +1457,23 @@ def search_single_player_cards(args: Tuple[str, str, str]) -> Dict:
 
 with tab_search:
     with st.form("card_search_form"):
-        sc1, sc2 = st.columns([4, 1], vertical_alignment="bottom")
+        sc1, sc2, sc3 = st.columns([2.2, 2.2, 1], vertical_alignment="bottom")
         with sc1:
             search_query = st.text_input(
-                "Card or character name",
-                placeholder="e.g. Yukino, Gojo, Naruto...",
+                "Character / card name",
+                placeholder="Character name (e.g. Yukino, Gojo)...",
                 label_visibility="collapsed",
             )
         with sc2:
+            series_query = st.text_input(
+                "Series (optional)",
+                placeholder="Series (optional, e.g. Fairy Tail)...",
+                label_visibility="collapsed",
+            )
+        with sc3:
             submitted = st.form_submit_button("🔍 Search Players", type="primary", use_container_width=True)
 
     exclude_locked = st.toggle("Exclude locked cards", value=True)
-    with st.expander("➕ Filter by series (optional)", expanded=False):
-        series_query = st.text_input(
-            "Series name",
-            placeholder="e.g. Fairy Tail, Naruto, Frieren...",
-            label_visibility="collapsed",
-        )
 
     if submitted:
         q_clean = search_query.strip()

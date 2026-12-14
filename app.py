@@ -1461,13 +1461,13 @@ with tab_search:
         with sc1:
             search_query = st.text_input(
                 "Character / card name",
-                placeholder="Character name (e.g. Yukino, Gojo)...",
+                placeholder="Character name (optional, e.g. Yukino)...",
                 label_visibility="collapsed",
             )
         with sc2:
             series_query = st.text_input(
                 "Series (optional)",
-                placeholder="Series (optional, e.g. Fairy Tail)...",
+                placeholder="Series name (optional, e.g. Fairy Tail)...",
                 label_visibility="collapsed",
             )
         with sc3:
@@ -1476,9 +1476,11 @@ with tab_search:
     exclude_locked = st.toggle("Exclude locked cards", value=True)
 
     if submitted:
-        q_clean = search_query.strip()
+        c_clean = search_query.strip()
+        s_input = series_query.strip()
+        q_clean = c_clean or s_input
         if not q_clean:
-            st.warning("Enter a card or character name to search.")
+            st.warning("Enter a character name, a series name, or both to search.")
         else:
             items = [(name, raw_id, q_clean) for name, raw_id in players.items()]
             total = len(items) if items else 1
@@ -1493,10 +1495,12 @@ with tab_search:
 
             matches.sort(key=lambda r: (-max(c["rarity"] for c in r["cards"]), -sum(c["owned"] for c in r["cards"]), r["name"]))
             st.session_state.last_search_query = q_clean
+            st.session_state.last_search_char = c_clean
             st.session_state.last_search_matches = matches
 
     if "last_search_matches" in st.session_state:
         q_shown = st.session_state.last_search_query
+        c_shown = st.session_state.get("last_search_char", q_shown)
         s_clean = series_query.strip().lower()
         raw_matches = st.session_state.last_search_matches
         matches = []
@@ -1509,14 +1513,20 @@ with tab_search:
             if filtered_cards:
                 matches.append({**m, "cards": filtered_cards})
 
-        series_note = f" from **{series_query.strip()}**" if s_clean else ""
+        if c_shown and s_clean:
+            desc_text = f"**{c_shown}** from **{series_query.strip()}**"
+        elif s_clean:
+            desc_text = f"**{series_query.strip()}**"
+        else:
+            desc_text = f"**{q_shown}**"
+
         if not matches:
             if raw_matches and (exclude_locked or s_clean):
-                st.info(f"No matching cards{series_note} for **{q_shown}** with the current filters.")
+                st.info(f"No matching cards for {desc_text} with the current filters.")
             else:
-                st.info(f"No players own a card matching **{q_shown}**.")
+                st.info(f"No players own a card matching {desc_text}.")
         else:
-            st.caption(f"Found **{len(matches)}** player(s) with cards matching **{q_shown}**{series_note}:")
+            st.caption(f"Found **{len(matches)}** player(s) with cards matching {desc_text}:")
             cards_html = []
             for m in matches:
                 dex_url = f"https://www.takara-cards.me/takaradex?j={m['pid']}&q={urllib.parse.quote(q_shown)}"

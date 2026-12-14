@@ -1468,6 +1468,12 @@ with tab_search:
             submitted = st.form_submit_button("🔍 Search Players", type="primary", use_container_width=True)
 
     exclude_locked = st.toggle("Exclude locked cards", value=True)
+    with st.expander("➕ Filter by series (optional)", expanded=False):
+        series_query = st.text_input(
+            "Series name",
+            placeholder="e.g. Fairy Tail, Naruto, Frieren...",
+            label_visibility="collapsed",
+        )
 
     if submitted:
         q_clean = search_query.strip()
@@ -1491,23 +1497,26 @@ with tab_search:
 
     if "last_search_matches" in st.session_state:
         q_shown = st.session_state.last_search_query
+        s_clean = series_query.strip().lower()
         raw_matches = st.session_state.last_search_matches
         matches = []
         for m in raw_matches:
             filtered_cards = [
                 c for c in m["cards"]
-                if not exclude_locked or (c.get("tradable_cnt", 0) > 0 or c.get("unlocked_cnt", 0) > 0)
+                if (not exclude_locked or (c.get("tradable_cnt", 0) > 0 or c.get("unlocked_cnt", 0) > 0))
+                and (not s_clean or s_clean in (c.get("series") or "").lower())
             ]
             if filtered_cards:
                 matches.append({**m, "cards": filtered_cards})
 
+        series_note = f" from **{series_query.strip()}**" if s_clean else ""
         if not matches:
-            if raw_matches and exclude_locked:
-                st.info(f"No players have unlocked or tradable copies of **{q_shown}** (toggle off **Exclude locked cards** to see locked ones).")
+            if raw_matches and (exclude_locked or s_clean):
+                st.info(f"No matching cards{series_note} for **{q_shown}** with the current filters.")
             else:
                 st.info(f"No players own a card matching **{q_shown}**.")
         else:
-            st.caption(f"Found **{len(matches)}** player(s) with cards matching **{q_shown}**:")
+            st.caption(f"Found **{len(matches)}** player(s) with cards matching **{q_shown}**{series_note}:")
             cards_html = []
             for m in matches:
                 dex_url = f"https://www.takara-cards.me/takaradex?j={m['pid']}&q={urllib.parse.quote(q_shown)}"

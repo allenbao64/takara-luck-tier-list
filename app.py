@@ -730,9 +730,46 @@ def fetch_single_player_series(name_and_raw_id: Tuple[str, str]) -> Dict:
     }
 
 
+def fetch_single_player_last_active(pid: str) -> Optional[str]:
+    """Fetches the latest card acquisition timestamp (UTC ISO) from Takaradex."""
+    if not pid or "PASTE_PLAYER_ID" in pid:
+        return None
+    html = _fetch_url_with_retries(f"https://www.takara-cards.me/takaradex?j={pid}")
+    if not html:
+        return None
+    ts = re.findall(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}", html)
+    return max(ts) if ts else None
+
+
+def format_time_ago(iso_str: Optional[str]) -> Tuple[str, str]:
+    """Returns (human_label, hex_dot_color) for time since a UTC ISO timestamp."""
+    if not iso_str:
+        return "Unknown", "#71717a"
+    try:
+        dt = datetime.datetime.fromisoformat(iso_str).replace(tzinfo=datetime.timezone.utc)
+        now = datetime.datetime.now(datetime.timezone.utc)
+        secs = max(0, (now - dt).total_seconds())
+        if secs < 60:
+            return "Just now", "#34d399"
+        if secs < 3600:
+            return f"{int(secs // 60)}m ago", "#34d399"
+        if secs < 86400:
+            hrs = secs / 3600
+            return (f"{int(hrs)}h ago" if hrs >= 2 else f"{hrs:.1f}h ago"), "#fbbf24"
+        days = int(secs // 86400)
+        return f"{days}d ago", "#9ca3af"
+    except Exception:
+        return "Unknown", "#71717a"
+
+
 def _fetch_all_for_player(name_and_raw_id: Tuple[str, str]) -> Tuple[Dict, Dict, Dict]:
+    pid = extract_player_id(name_and_raw_id[1])
+    st_r = fetch_single_player(name_and_raw_id)
+    last_active = fetch_single_player_last_active(pid)
+    if last_active:
+        st_r["last_active"] = last_active
     return (
-        fetch_single_player(name_and_raw_id),
+        st_r,
         fetch_single_player_wishlist(name_and_raw_id),
         fetch_single_player_series(name_and_raw_id),
     )
@@ -1724,7 +1761,12 @@ BADGE_STYLES = {
 
 with tab_players:
     badge_by_name = {p["name"]: p.get("badge") for p in data}
-    sorted_players = sorted(players.items(), key=lambda x: x[0].lower())
+    active_by_name = {p["name"]: p.get("last_active") for p in data}
+    sorted_players = sorted(
+        players.items(),
+        key=lambda x: (active_by_name.get(x[0]) or "", x[0].lower()),
+        reverse=True,
+    )
     cards_html = []
     for name, raw_id in sorted_players:
         pid = extract_player_id(raw_id)
@@ -1737,11 +1779,19 @@ with tab_players:
             badge_html = f'<span class="badge-pill {cls}">{icon} {html_lib.escape(label)}</span>'
         else:
             badge_html = ""
+        ago_label, dot_color = format_time_ago(active_by_name.get(name))
+        activity_html = (
+            f'<span style="font-size:0.72rem;color:#9ca3af;display:inline-flex;align-items:center;gap:0.3rem;">'
+            f'<span style="width:7px;height:7px;border-radius:50%;background:{dot_color};display:inline-block;"></span>'
+            f'{html_lib.escape(ago_label)}</span>'
+        )
         cards_html.append(
             f'<a class="player-link-card" href="{html_lib.escape(profile_url)}" '
             f'target="_blank" rel="noopener noreferrer">'
-            f'<span class="player-link-left"><span>{html_lib.escape(name)}</span>{badge_html}</span>'
+            f'<span class="player-link-left"><span>{html_lib.escape(name)}</span>'
+            f'<span style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">{badge_html}{activity_html}</span></span>'
             f'<span class="player-link-arrow">Profile ↗</span>'
             f'</a>'
         )
+    st.caption("Activity shows time since each player's latest card pull (🟢 < 1h · 🟡 < 24h · ⚪ 24h+)")
     st.markdown(f'<div class="players-grid">{"".join(cards_html)}</div>', unsafe_allow_html=True)

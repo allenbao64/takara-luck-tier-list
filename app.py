@@ -1564,9 +1564,16 @@ with tab_search:
                 st.info(f"No players own a card matching {desc_text}.")
         else:
             st.caption(f"Found **{len(matches)}** player(s) with cards matching {desc_text}:")
+            active_by_name = {p["name"]: p.get("last_active") for p in data}
             cards_html = []
             for m in matches:
                 dex_url = f"https://www.takara-cards.me/takaradex?j={m['pid']}&q={urllib.parse.quote(q_shown)}"
+                ago_label, dot_color = format_time_ago(active_by_name.get(m["name"]))
+                activity_html = (
+                    f'<span style="font-size:0.72rem;font-weight:400;color:#9ca3af;display:inline-flex;align-items:center;gap:0.28rem;margin-left:0.45rem;">'
+                    f'<span style="width:7px;height:7px;border-radius:50%;background:{dot_color};display:inline-block;"></span>'
+                    f'{html_lib.escape(ago_label)}</span>'
+                )
                 items_html = []
                 for c in m["cards"]:
                     rar_lbl = RARITY_LABELS.get(c["rarity"], f"R{c['rarity']}")
@@ -1602,7 +1609,7 @@ with tab_search:
                 cards_html.append(
                     f'<div class="search-card">'
                     f'<div class="search-card-header">'
-                    f'<span class="search-player-name">{html_lib.escape(m["name"])}</span>'
+                    f'<span class="search-player-name" style="display:inline-flex;align-items:center;">{html_lib.escape(m["name"])}{activity_html}</span>'
                     f'<a class="search-dex-link" href="{html_lib.escape(dex_url)}" target="_blank" rel="noopener noreferrer">Takaradex ↗</a>'
                     f'</div>'
                     f'{"".join(items_html)}'

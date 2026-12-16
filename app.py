@@ -481,11 +481,11 @@ def parse_rarity_row(search_area: str, label: str) -> Tuple[Optional[float], Opt
 
 
 def parse_boosters_per_card(after_table: str, label_pattern: str) -> Tuple[Optional[int], Optional[int]]:
-    """Extracts (boosters_per_card, median_boosters) from 'Une X tous les N boosters - médiane M'."""
+    """Extracts (boosters_per_card, median_boosters) from 'Une X tous les N boosters - (joueur médian|médiane) M'."""
     pattern = (
         rf"{label_pattern}(?:(?!tous les).)*?tous les.*?"
         r"<b[^>]*>([\d\s\u00a0\u202f]+)</b>\s*boosters.*?"
-        r"médiane\s*([\d\s\u00a0\u202f]+)"
+        r"(?:joueur\s+)?médian(?:e)?\s*([\d\s\u00a0\u202f]+)"
     )
     m = re.search(pattern, after_table, re.DOTALL)
     if not m:

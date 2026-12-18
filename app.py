@@ -1829,7 +1829,7 @@ with tab_players:
     badge_by_name = {p["name"]: p.get("badge") for p in data}
     active_by_name = {p["name"]: p.get("last_active") for p in data}
     joined_by_name = {p["name"]: p.get("member_since") for p in data}
-    today_et = datetime.now(ZoneInfo("America/Toronto")).date()
+    today_et = datetime.datetime.now(ZoneInfo("America/Toronto")).date()
     sorted_players = sorted(
         players.items(),
         key=lambda x: (active_by_name.get(x[0]) or "", x[0].lower()),
@@ -1857,7 +1857,7 @@ with tab_players:
         joined_html = ""
         if joined_iso:
             try:
-                j_date = datetime.strptime(joined_iso, "%Y-%m-%d").date()
+                j_date = datetime.datetime.strptime(joined_iso, "%Y-%m-%d").date()
                 days_played = max(0, (today_et - j_date).days)
                 day_word = "day" if days_played == 1 else "days"
                 date_label = f"{j_date.strftime('%b')} {j_date.day}, {j_date.year}"

@@ -1825,16 +1825,67 @@ BADGE_STYLES = {
     "Diamant": ("💎", "Diamond", "badge-diamond"),
 }
 
+BADGE_ORDER = {
+    "Diamant": 0,
+    "Rubis": 1,
+    "Saphir": 2,
+    "Émeraude": 3,
+    "Platine": 4,
+    "Or": 5,
+    "Argent": 6,
+    "Bronze": 7,
+}
+
 with tab_players:
     badge_by_name = {p["name"]: p.get("badge") for p in data}
     active_by_name = {p["name"]: p.get("last_active") for p in data}
     joined_by_name = {p["name"]: p.get("member_since") for p in data}
     today_et = datetime.datetime.now(ZoneInfo("America/Toronto")).date()
-    sorted_players = sorted(
-        players.items(),
-        key=lambda x: (active_by_name.get(x[0]) or "", x[0].lower()),
-        reverse=True,
-    )
+
+    p_left, p_right = st.columns([2.5, 1])
+    with p_left:
+        st.caption("Activity shows time since each player's latest card pull (🟢 < 1h · 🟡 < 24h · ⚪ 24h+)")
+    with p_right:
+        player_sort = st.selectbox(
+            "Sort players by",
+            ["Alphabetical", "Badge Type", "First Day", "Days Played"],
+            index=0,
+            key="players_sort",
+            label_visibility="collapsed",
+        )
+
+    def _days_played(name: str) -> Optional[int]:
+        iso = joined_by_name.get(name)
+        if not iso:
+            return None
+        try:
+            j_date = datetime.datetime.strptime(iso, "%Y-%m-%d").date()
+            return max(0, (today_et - j_date).days)
+        except Exception:
+            return None
+
+    if player_sort == "Badge Type":
+        sorted_players = sorted(
+            players.items(),
+            key=lambda x: (BADGE_ORDER.get(badge_by_name.get(x[0]) or "", 99), x[0].lower()),
+        )
+    elif player_sort == "First Day":
+        sorted_players = sorted(
+            players.items(),
+            key=lambda x: (joined_by_name.get(x[0]) or "9999-99-99", x[0].lower()),
+        )
+    elif player_sort == "Days Played":
+        sorted_players = sorted(
+            players.items(),
+            key=lambda x: (
+                0 if _days_played(x[0]) is not None else 1,
+                -(_days_played(x[0]) or 0),
+                x[0].lower(),
+            ),
+        )
+    else:
+        sorted_players = sorted(players.items(), key=lambda x: x[0].lower())
+
     cards_html = []
     for name, raw_id in sorted_players:
         pid = extract_player_id(raw_id)
@@ -1862,9 +1913,10 @@ with tab_players:
                 day_word = "day" if days_played == 1 else "days"
                 date_label = f"{j_date.strftime('%b')} {j_date.day}, {j_date.year}"
                 joined_html = (
-                    f'<span style="font-size:0.70rem;color:#6b7280;line-height:1.2;">'
-                    f'Member since {html_lib.escape(date_label)} · {days_played} {day_word} played'
-                    f'</span>'
+                    f'<span style="font-size:0.70rem;color:#6b7280;line-height:1.25;">'
+                    f'Member since {html_lib.escape(date_label)}</span>'
+                    f'<span style="font-size:0.70rem;color:#6b7280;line-height:1.25;">'
+                    f'{days_played} {day_word} played</span>'
                 )
             except Exception:
                 pass
@@ -1877,5 +1929,4 @@ with tab_players:
             f'<span class="player-link-arrow">Profile ↗</span>'
             f'</a>'
         )
-    st.caption("Activity shows time since each player's latest card pull (🟢 < 1h · 🟡 < 24h · ⚪ 24h+)")
     st.markdown(f'<div class="players-grid">{"".join(cards_html)}</div>', unsafe_allow_html=True)

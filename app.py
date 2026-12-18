@@ -596,6 +596,26 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
     m_days_played = re.search(r">([\d\s\u00a0\u202f]+)\s+jours?\s+de\s+jeu</p>", html)
     days_played = int(re.sub(r"\s+", "", m_days_played.group(1))) if m_days_played else None
 
+    crown_pity_hits = None
+    crown_pity_count = None
+    star3_pity_hits = None
+    star3_pity_count = None
+    clean_html = html.replace('\\"', '"')
+    pity_idx = clean_html.find('"pity":{')
+    if pity_idx != -1:
+        try:
+            pity_obj, _ = json.JSONDecoder().raw_decode(clean_html, pity_idx + len('"pity":'))
+            c_pity = pity_obj.get("crown") or {}
+            r_pity = pity_obj.get("rare") or {}
+            if c_pity.get("hits") is not None and c_pity.get("count") is not None:
+                crown_pity_hits = int(c_pity["hits"])
+                crown_pity_count = int(c_pity["count"])
+            if r_pity.get("hits") is not None and r_pity.get("count") is not None:
+                star3_pity_hits = int(r_pity["hits"])
+                star3_pity_count = int(r_pity["count"])
+        except Exception:
+            pass
+
     return {
         "name": name,
         "badge": badge,
@@ -606,11 +626,15 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
         "crown_median_pct": c_med,
         "crown_boosters": c_boosters,
         "crown_boosters_median": c_boosters_med,
+        "crown_pity_hits": crown_pity_hits,
+        "crown_pity_count": crown_pity_count,
         "star3_pct": s3_pct,
         "star3_count": s3_count,
         "star3_median_pct": s3_med,
         "star3_boosters": s_boosters,
         "star3_boosters_median": s_boosters_med,
+        "star3_pity_hits": star3_pity_hits,
+        "star3_pity_count": star3_pity_count,
         "star2_pct": s2_pct,
         "star2_count": s2_count,
         "star2_median_pct": s2_med,
@@ -1055,7 +1079,7 @@ def render_tier_card(
                 f'<div class="player-row">'
                 f'<span class="player-name">{html_lib.escape(name)}</span>'
                 f'<span class="player-val">{html_lib.escape(main_val)}'
-                f'{f"<span class=player-sub>({html_lib.escape(sub_val)})</span>" if sub_val else ""}'
+                f'{f"<span class=player-sub>{html_lib.escape(sub_val if sub_val.startswith(chr(40)) else chr(40) + sub_val + chr(41))}</span>" if sub_val else ""}'
                 f'</span></div>'
                 for name, main_val, sub_val in items
             )
@@ -1080,28 +1104,39 @@ def render_tier_card(
 
 def build_pct_groups(data: List[Dict], tier_type: str) -> List[Tuple[str, List[Tuple[str, str, Optional[str]]]]]:
     tiers, pct_key, boosters_key, _ = TIER_CONFIG[tier_type]
-    groups: Dict[str, List[Tuple[str, float, Optional[int]]]] = {name: [] for name, _, _ in tiers}
+    groups: Dict[str, List[Tuple[str, float, Optional[int], Optional[str]]]] = {name: [] for name, _, _ in tiers}
     for p in data:
         pct = p.get(pct_key)
         if pct is None:
             continue
         boosters = p.get(boosters_key) if boosters_key else None
+        pity_str = None
+        if tier_type in ("crown", "star3"):
+            ph = p.get(f"{tier_type}_pity_hits")
+            pc = p.get(f"{tier_type}_pity_count")
+            if ph is not None and pc is not None:
+                pity_str = f"Pity {ph}/{pc}"
         assigned = False
         for name, min_val, max_val in tiers:
             if min_val <= pct < max_val or (max_val == float("inf") and pct >= min_val):
-                groups[name].append((p["name"], pct, boosters))
+                groups[name].append((p["name"], pct, boosters, pity_str))
                 assigned = True
                 break
         if not assigned:
-            groups[tiers[-1][0]].append((p["name"], pct, boosters))
+            groups[tiers[-1][0]].append((p["name"], pct, boosters, pity_str))
 
     result = []
     for name, _, _ in tiers:
         groups[name].sort(key=lambda x: (-x[1], x[2] if x[2] is not None else 999999, x[0]))
-        formatted = [
-            (pname, f"{pct:.2f}%", f"1/{b}" if b is not None else None)
-            for pname, pct, b in groups[name]
-        ]
+        formatted = []
+        for pname, pct, b, pity_str in groups[name]:
+            parts = []
+            if b is not None:
+                parts.append(f"(1/{b})")
+            if pity_str:
+                parts.append(f"({pity_str})")
+            sub_val = " ".join(parts) if parts else None
+            formatted.append((pname, f"{pct:.2f}%", sub_val))
         result.append((name, formatted))
     return result
 

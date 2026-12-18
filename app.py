@@ -568,6 +568,18 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
     m_badge = re.search(r"Badge\s+([^<\"\\]+)", html)
     badge = m_badge.group(1).strip() if m_badge else None
 
+    french_months = {
+        "janvier": 1, "février": 2, "fevrier": 2, "mars": 3, "avril": 4,
+        "mai": 5, "juin": 6, "juillet": 7, "août": 8, "aout": 8,
+        "septembre": 9, "octobre": 10, "novembre": 11, "décembre": 12, "decembre": 12,
+    }
+    member_since = None
+    m_membre = re.search(r"Membre depuis le (\d{1,2})(?:er)?\s+([a-zA-Zéû]+)\s+(\d{4})", html)
+    if m_membre:
+        mo = french_months.get(m_membre.group(2).lower())
+        if mo:
+            member_since = f"{int(m_membre.group(3)):04d}-{mo:02d}-{int(m_membre.group(1)):02d}"
+
     def parse_dt_int(label: str) -> Optional[int]:
         m = re.search(rf"<dt[^>]*>{re.escape(label)}</dt><dd[^>]*>(.*?)</dd>", html, re.DOTALL)
         if not m:
@@ -584,6 +596,7 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
     return {
         "name": name,
         "badge": badge,
+        "member_since": member_since,
         "crown_pct": c_pct,
         "crown_count": c_count,
         "crown_median_pct": c_med,
@@ -1815,6 +1828,8 @@ BADGE_STYLES = {
 with tab_players:
     badge_by_name = {p["name"]: p.get("badge") for p in data}
     active_by_name = {p["name"]: p.get("last_active") for p in data}
+    joined_by_name = {p["name"]: p.get("member_since") for p in data}
+    today_et = datetime.now(ZoneInfo("America/Toronto")).date()
     sorted_players = sorted(
         players.items(),
         key=lambda x: (active_by_name.get(x[0]) or "", x[0].lower()),
@@ -1838,11 +1853,27 @@ with tab_players:
             f'<span style="width:7px;height:7px;border-radius:50%;background:{dot_color};display:inline-block;"></span>'
             f'{html_lib.escape(ago_label)}</span>'
         )
+        joined_iso = joined_by_name.get(name)
+        joined_html = ""
+        if joined_iso:
+            try:
+                j_date = datetime.strptime(joined_iso, "%Y-%m-%d").date()
+                days_played = max(0, (today_et - j_date).days)
+                day_word = "day" if days_played == 1 else "days"
+                date_label = f"{j_date.strftime('%b')} {j_date.day}, {j_date.year}"
+                joined_html = (
+                    f'<span style="font-size:0.70rem;color:#6b7280;line-height:1.2;">'
+                    f'Member since {html_lib.escape(date_label)} · {days_played} {day_word} played'
+                    f'</span>'
+                )
+            except Exception:
+                pass
         cards_html.append(
             f'<a class="player-link-card" href="{html_lib.escape(profile_url)}" '
             f'target="_blank" rel="noopener noreferrer">'
             f'<span class="player-link-left"><span>{html_lib.escape(name)}</span>'
-            f'<span style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">{badge_html}{activity_html}</span></span>'
+            f'<span style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">{badge_html}{activity_html}</span>'
+            f'{joined_html}</span>'
             f'<span class="player-link-arrow">Profile ↗</span>'
             f'</a>'
         )

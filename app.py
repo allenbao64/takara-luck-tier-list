@@ -593,10 +593,14 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
     best_sale = parse_dt_int("Meilleure vente")
     auctions_won = parse_dt_int("Enchères gagnées")
 
+    m_days_played = re.search(r">([\d\s\u00a0\u202f]+)\s+jours?\s+de\s+jeu</p>", html)
+    days_played = int(re.sub(r"\s+", "", m_days_played.group(1))) if m_days_played else None
+
     return {
         "name": name,
         "badge": badge,
         "member_since": member_since,
+        "days_played": days_played,
         "crown_pct": c_pct,
         "crown_count": c_count,
         "crown_median_pct": c_med,
@@ -1840,7 +1844,7 @@ with tab_players:
     badge_by_name = {p["name"]: p.get("badge") for p in data}
     active_by_name = {p["name"]: p.get("last_active") for p in data}
     joined_by_name = {p["name"]: p.get("member_since") for p in data}
-    today_et = datetime.datetime.now(ZoneInfo("America/Toronto")).date()
+    days_played_by_name = {p["name"]: p.get("days_played") for p in data}
 
     p_left, p_right = st.columns([2.5, 1])
     with p_left:
@@ -1853,16 +1857,6 @@ with tab_players:
             key="players_sort",
             label_visibility="collapsed",
         )
-
-    def _days_played(name: str) -> Optional[int]:
-        iso = joined_by_name.get(name)
-        if not iso:
-            return None
-        try:
-            j_date = datetime.datetime.strptime(iso, "%Y-%m-%d").date()
-            return max(0, (today_et - j_date).days)
-        except Exception:
-            return None
 
     if player_sort == "Last Active":
         sorted_players = sorted(
@@ -1884,8 +1878,8 @@ with tab_players:
         sorted_players = sorted(
             players.items(),
             key=lambda x: (
-                0 if _days_played(x[0]) is not None else 1,
-                -(_days_played(x[0]) or 0),
+                0 if days_played_by_name.get(x[0]) is not None else 1,
+                -(days_played_by_name.get(x[0]) or 0),
                 x[0].lower(),
             ),
         )
@@ -1915,17 +1909,20 @@ with tab_players:
         if joined_iso:
             try:
                 j_date = datetime.datetime.strptime(joined_iso, "%Y-%m-%d").date()
-                days_played = max(0, (today_et - j_date).days)
-                day_word = "day" if days_played == 1 else "days"
                 date_label = f"{j_date.strftime('%b')} {j_date.day}, {j_date.year}"
-                joined_html = (
+                joined_html += (
                     f'<span style="font-size:0.70rem;color:#6b7280;line-height:1.25;">'
                     f'Member since {html_lib.escape(date_label)}</span>'
-                    f'<span style="font-size:0.70rem;color:#6b7280;line-height:1.25;">'
-                    f'{days_played} {day_word} played</span>'
                 )
             except Exception:
                 pass
+        days_played = days_played_by_name.get(name)
+        if days_played is not None:
+            day_word = "day" if days_played == 1 else "days"
+            joined_html += (
+                f'<span style="font-size:0.70rem;color:#6b7280;line-height:1.25;">'
+                f'{days_played} {day_word} played</span>'
+            )
         cards_html.append(
             f'<a class="player-link-card" href="{html_lib.escape(profile_url)}" '
             f'target="_blank" rel="noopener noreferrer">'

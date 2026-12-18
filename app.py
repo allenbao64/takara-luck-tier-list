@@ -718,18 +718,43 @@ def fetch_single_player_series(name_and_raw_id: Tuple[str, str]) -> Dict:
     if not pid or "PASTE_PLAYER_ID" in pid:
         return {"name": name, "pid": pid, "completed": [], "missing": [], "missing_total": 0, "ok": False}
 
-    html_comp = _fetch_url_with_retries(f"https://www.takara-cards.me/takaradex?j={pid}&v=licences")
+    completed = []
+    seen_completed = set()
+    first_comp_ok = False
+    for page in range(1, 11):
+        comp_url = f"https://www.takara-cards.me/takaradex?j={pid}&v=licences" + (f"&p={page}" if page > 1 else "")
+        html_comp = _fetch_url_with_retries(comp_url)
+        if html_comp is None:
+            break
+        first_comp_ok = True
+        rows = _decode_next_chunk_list(html_comp, "rows")
+        if rows:
+            page_comp_count = 0
+            for it in rows:
+                title = it.get("media_title")
+                owned = int(it.get("owned") or 0)
+                total = int(it.get("total") or 0)
+                is_comp = (total > 0 and owned >= total) or bool(it.get("completed_at"))
+                if is_comp:
+                    page_comp_count += 1
+                    if title and title not in seen_completed:
+                        seen_completed.add(title)
+                        completed.append({"title": title, "cards": total or owned})
+            if len(rows) < 60 or page_comp_count < 60:
+                break
+        else:
+            legacy = _decode_next_chunk_list(html_comp, "licences")
+            for it in legacy:
+                title = it.get("media_title")
+                if title and title not in seen_completed:
+                    seen_completed.add(title)
+                    completed.append({"title": title, "cards": int(it.get("cards") or 0)})
+            break
+
     html_miss_p1 = _fetch_url_with_retries(f"https://www.takara-cards.me/takaradex?j={pid}&v=licences&f=missing")
     html_miss_p2 = _fetch_url_with_retries(f"https://www.takara-cards.me/takaradex?j={pid}&v=licences&f=missing&p=2")
-    if html_comp is None and html_miss_p1 is None:
+    if not first_comp_ok and html_miss_p1 is None:
         return {"name": name, "pid": pid, "completed": [], "missing": [], "missing_total": 0, "ok": False}
-
-    completed = []
-    if html_comp:
-        for it in _decode_next_chunk_list(html_comp, "licences"):
-            title = it.get("media_title")
-            if title:
-                completed.append({"title": title, "cards": int(it.get("cards") or 0)})
 
     missing = []
     missing_total = 0

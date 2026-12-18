@@ -1111,9 +1111,10 @@ def build_pct_groups(data: List[Dict], tier_type: str) -> List[Tuple[str, List[T
             continue
         boosters = p.get(boosters_key) if boosters_key else None
         pity_str = None
-        if tier_type in ("crown", "star3"):
-            ph = p.get(f"{tier_type}_pity_hits")
-            pc = p.get(f"{tier_type}_pity_count")
+        if tier_type in ("crown", "3star"):
+            pity_prefix = "star3" if tier_type == "3star" else "crown"
+            ph = p.get(f"{pity_prefix}_pity_hits")
+            pc = p.get(f"{pity_prefix}_pity_count")
             if ph is not None and pc is not None:
                 pity_str = f"Pity {ph}/{pc}"
         assigned = False

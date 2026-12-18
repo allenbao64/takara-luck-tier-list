@@ -1305,7 +1305,7 @@ with tab_overall:
         st.markdown(overall_html, unsafe_allow_html=True)
 
 with tab_stats:
-    s1, s2, s3 = st.columns(3, gap="medium")
+    s1, s2, s3, s4 = st.columns(4, gap="small")
 
     with s1:
         b_rows = sorted(
@@ -1350,7 +1350,19 @@ with tab_stats:
             format_numeric_leaderboard(data, "series_completed", "SERIES COMPLETED LEADERBOARD"),
         )
 
-    t1, t2, t3 = st.columns(3, gap="medium")
+    with s4:
+        a3_rows = sorted(
+            [(p["name"], p.get("awakening3_cards")) for p in data if p.get("awakening3_cards") is not None],
+            key=lambda x: (-x[1], x[0]),
+        )
+        render_leaderboard_card(
+            "✨ Awakening III Cards",
+            "",
+            [(n, f"{v:,}", True) for n, v in a3_rows],
+            format_numeric_leaderboard(data, "awakening3_cards", "AWAKENING III CARDS LEADERBOARD"),
+        )
+
+    t1, t2, t3, t4 = st.columns(4, gap="small")
 
     with t1:
         tr_rows = sorted(
@@ -1388,9 +1400,7 @@ with tab_stats:
             format_numeric_leaderboard(data, "best_sale", "BEST SALE LEADERBOARD"),
         )
 
-    u1, u2, u3 = st.columns(3, gap="medium")
-
-    with u1:
+    with t4:
         aw_rows = sorted(
             [(p["name"], p.get("auctions_won")) for p in data if p.get("auctions_won") is not None],
             key=lambda x: (-x[1], x[0]),
@@ -1400,18 +1410,6 @@ with tab_stats:
             "",
             [(n, f"{v:,}", True) for n, v in aw_rows],
             format_numeric_leaderboard(data, "auctions_won", "AUCTIONS WON LEADERBOARD"),
-        )
-
-    with u2:
-        a3_rows = sorted(
-            [(p["name"], p.get("awakening3_cards")) for p in data if p.get("awakening3_cards") is not None],
-            key=lambda x: (-x[1], x[0]),
-        )
-        render_leaderboard_card(
-            "✨ Awakening III Cards",
-            "",
-            [(n, f"{v:,}", True) for n, v in a3_rows],
-            format_numeric_leaderboard(data, "awakening3_cards", "AWAKENING III CARDS LEADERBOARD"),
         )
 
 with tab_games:

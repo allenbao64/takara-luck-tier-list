@@ -544,6 +544,12 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
     m_boosters = re.search(r"<b[^>]*>([\d\s\u00a0\u202f]+)</b>(?:\s|<!--\s*-->)*boosters ouverts", html)
     boosters_opened = int(re.sub(r"\s+", "", m_boosters.group(1))) if m_boosters else None
 
+    m_cards = re.search(r"<b[^>]*>([\d\s\u00a0\u202f]+)</b>(?:\s|<!--\s*-->)*cartes?\b", html)
+    cards_count = int(re.sub(r"\s+", "", m_cards.group(1))) if m_cards else None
+
+    m_dex = re.search(r"<b[^>]*>([\d,\.\s\u00a0\u202f]+)%</b>(?:\s|<!--\s*-->)*du Takaradex", html)
+    takaradex_pct = float(re.sub(r"\s+", "", m_dex.group(1)).replace(",", ".")) if m_dex else None
+
     m_series = re.search(r"<b[^>]*>([\d\s\u00a0\u202f]+)</b>(?:\s|<!--\s*-->)*licences? complètes?", html)
     series_completed = int(re.sub(r"\s+", "", m_series.group(1))) if m_series else 0
 
@@ -588,6 +594,8 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
         "alt_boosters": a_boosters,
         "alt_boosters_median": a_boosters_med,
         "boosters_opened": boosters_opened,
+        "cards_count": cards_count,
+        "takaradex_pct": takaradex_pct,
         "series_completed": series_completed,
         "solitaire_record": solitaire_record,
         "memory_record": memory_record,
@@ -1305,6 +1313,25 @@ with tab_stats:
         )
 
     with s2:
+        c_rows = sorted(
+            [
+                (p["name"], p.get("cards_count"), p.get("takaradex_pct"))
+                for p in data
+                if p.get("cards_count") is not None
+            ],
+            key=lambda x: (-x[1], -(x[2] or 0.0), x[0]),
+        )
+        render_leaderboard_card(
+            "🃏 Cards",
+            "",
+            [
+                (n, f"{c:,} ({d:.1f}%)" if d is not None else f"{c:,}", True)
+                for n, c, d in c_rows
+            ],
+            format_numeric_leaderboard(data, "cards_count", "CARDS LEADERBOARD"),
+        )
+
+    with s3:
         ser_rows = sorted(
             [(p["name"], p.get("series_completed")) for p in data if p.get("series_completed") is not None],
             key=lambda x: (-x[1], x[0]),
@@ -1316,7 +1343,9 @@ with tab_stats:
             format_numeric_leaderboard(data, "series_completed", "SERIES COMPLETED LEADERBOARD"),
         )
 
-    with s3:
+    t1, t2, t3 = st.columns(3, gap="medium")
+
+    with t1:
         tr_rows = sorted(
             [(p["name"], p.get("trades")) for p in data if p.get("trades") is not None],
             key=lambda x: (-x[1], x[0]),
@@ -1328,9 +1357,7 @@ with tab_stats:
             format_numeric_leaderboard(data, "trades", "TRADES LEADERBOARD"),
         )
 
-    t1, t2, t3 = st.columns(3, gap="medium")
-
-    with t1:
+    with t2:
         cs_rows = sorted(
             [(p["name"], p.get("cards_sold")) for p in data if p.get("cards_sold") is not None],
             key=lambda x: (-x[1], x[0]),
@@ -1342,7 +1369,7 @@ with tab_stats:
             format_numeric_leaderboard(data, "cards_sold", "CARDS SOLD LEADERBOARD"),
         )
 
-    with t2:
+    with t3:
         bs_rows = sorted(
             [(p["name"], p.get("best_sale")) for p in data if p.get("best_sale") is not None],
             key=lambda x: (-x[1], x[0]),
@@ -1354,7 +1381,9 @@ with tab_stats:
             format_numeric_leaderboard(data, "best_sale", "BEST SALE LEADERBOARD"),
         )
 
-    with t3:
+    u1, u2, u3 = st.columns(3, gap="medium")
+
+    with u1:
         aw_rows = sorted(
             [(p["name"], p.get("auctions_won")) for p in data if p.get("auctions_won") is not None],
             key=lambda x: (-x[1], x[0]),

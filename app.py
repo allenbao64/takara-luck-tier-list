@@ -844,11 +844,7 @@ def format_time_ago(iso_str: Optional[str]) -> Tuple[str, str]:
 
 
 def _fetch_all_for_player(name_and_raw_id: Tuple[str, str]) -> Tuple[Dict, Dict, Dict]:
-    pid = extract_player_id(name_and_raw_id[1])
     st_r = fetch_single_player(name_and_raw_id)
-    last_active = fetch_single_player_last_active(pid)
-    if last_active:
-        st_r["last_active"] = last_active
     return (
         st_r,
         fetch_single_player_wishlist(name_and_raw_id),
@@ -859,17 +855,15 @@ def _fetch_all_for_player(name_and_raw_id: Tuple[str, str]) -> Tuple[Dict, Dict,
 def refresh_all_data(players_dict: Dict[str, str]) -> Tuple[List[Dict], List[Dict], List[Dict], str]:
     """Refreshes stats, wishlists, and series for all players with retries and cached fallback."""
     items = list(players_dict.items())
-    total = len(items) if items else 1
 
-    prev_stats = {p["name"]: p for p in (st.session_state.get("player_data") or load_cached_stats()[0])}
-    prev_wl = {p["name"]: p for p in (st.session_state.get("wishlist_data") or load_cached_wishlists()[0])}
-    prev_ser = {p["name"]: p for p in (st.session_state.get("series_data") or load_cached_series()[0])}
+    prev_stats = {p["name"]: p for p in load_cached_stats()[0]}
+    prev_wl = {p["name"]: p for p in load_cached_wishlists()[0]}
+    prev_ser = {p["name"]: p for p in load_cached_series()[0]}
 
     stats_res, wl_res, ser_res = [], [], []
-    progress_bar = st.progress(0, text="Connecting to Takara Cards...")
 
     with ThreadPoolExecutor(max_workers=4) as executor:
-        for idx, (st_r, wl_r, sr_r) in enumerate(executor.map(_fetch_all_for_player, items)):
+        for st_r, wl_r, sr_r in executor.map(_fetch_all_for_player, items):
             pname = st_r["name"]
             if (
                 st_r.get("crown_pct") is not None
@@ -896,9 +890,6 @@ def refresh_all_data(players_dict: Dict[str, str]) -> Tuple[List[Dict], List[Dic
             elif pname in prev_ser:
                 ser_res.append(prev_ser[pname])
 
-            progress_bar.progress((idx + 1) / total, text=f"Refreshing {pname} ({idx + 1}/{total})...")
-
-    progress_bar.empty()
     now_toronto = datetime.datetime.now(TORONTO_TZ)
     month_name = now_toronto.strftime("%b").lower()
     updated_str = f"{month_name} {now_toronto.day} {now_toronto.year} at {now_toronto.strftime('%I:%M %p')} ET"
@@ -907,6 +898,21 @@ def refresh_all_data(players_dict: Dict[str, str]) -> Tuple[List[Dict], List[Dic
     save_cached_wishlists(wl_res, updated_str)
     save_cached_series(ser_res, updated_str)
     return stats_res, wl_res, ser_res, updated_str
+
+
+@st.cache_data(ttl=1800, show_spinner="Refreshing Takara data (auto-refreshes every 30 min)...")
+def get_shared_full_data(players_items: Tuple[Tuple[str, str], ...]) -> Tuple[List[Dict], List[Dict], List[Dict], str]:
+    return refresh_all_data(dict(players_items))
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def get_shared_last_active(players_items: Tuple[Tuple[str, str], ...]) -> Dict[str, Optional[str]]:
+    def _fetch_one(item: Tuple[str, str]) -> Tuple[str, Optional[str]]:
+        name, raw_id = item
+        return name, fetch_single_player_last_active(extract_player_id(raw_id))
+
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        return dict(executor.map(_fetch_one, players_items))
 
 
 TIER_CONFIG = {
@@ -1238,15 +1244,23 @@ def compute_overall_scores(data: List[Dict]) -> List[Tuple[str, float]]:
 
 # Main UI
 players = load_players()
+players_items = tuple(players.items())
 
-if "player_data" not in st.session_state or "last_updated" not in st.session_state:
-    cached_data, cached_time = load_cached_stats()
-    st.session_state.player_data = cached_data
-    st.session_state.last_updated = cached_time
-if "wishlist_data" not in st.session_state:
-    st.session_state.wishlist_data = load_cached_wishlists()[0]
-if "series_data" not in st.session_state:
-    st.session_state.series_data = load_cached_series()[0]
+shared_stats, shared_wl, shared_ser, shared_time = get_shared_full_data(players_items)
+shared_active = get_shared_last_active(players_items)
+
+data = []
+for p in shared_stats:
+    p_copy = dict(p)
+    la = shared_active.get(p_copy["name"])
+    if la:
+        p_copy["last_active"] = la
+    data.append(p_copy)
+
+st.session_state.player_data = data
+st.session_state.wishlist_data = shared_wl
+st.session_state.series_data = shared_ser
+st.session_state.last_updated = shared_time
 
 # Header + top-right controls row
 h_title, h_updated, h_btn = st.columns([5, 3, 1.4], vertical_alignment="center")
@@ -1261,25 +1275,17 @@ with h_updated:
     )
 with h_btn:
     if st.button("🔄 Refresh Data", use_container_width=True, type="primary"):
-        new_stats, new_wl, new_ser, new_time = refresh_all_data(players)
-        st.session_state.player_data = new_stats
-        st.session_state.wishlist_data = new_wl
-        st.session_state.series_data = new_ser
-        st.session_state.last_updated = new_time
+        get_shared_full_data.clear()
+        get_shared_last_active.clear()
         st.rerun()
 
-if not st.session_state.player_data:
+if not data:
     st.info("No stats cached yet. Click below to fetch the initial data.")
     if st.button("Fetch Initial Stats", type="primary"):
-        new_stats, new_wl, new_ser, new_time = refresh_all_data(players)
-        st.session_state.player_data = new_stats
-        st.session_state.wishlist_data = new_wl
-        st.session_state.series_data = new_ser
-        st.session_state.last_updated = new_time
+        get_shared_full_data.clear()
+        get_shared_last_active.clear()
         st.rerun()
     st.stop()
-
-data = st.session_state.player_data
 
 # Eight main tabs
 tab_luck, tab_overall, tab_stats, tab_games, tab_search, tab_wishlists, tab_series, tab_players = st.tabs([

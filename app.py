@@ -550,6 +550,12 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
     m_dex = re.search(r"<b[^>]*>([\d,\.\s\u00a0\u202f]+)%</b>(?:\s|<!--\s*-->)*du Takaradex", html)
     takaradex_pct = float(re.sub(r"\s+", "", m_dex.group(1)).replace(",", ".")) if m_dex else None
 
+    m_awakening3 = re.search(
+        r"<b[^>]*>([\d\s\u00a0\u202f]+)</b>(?:\s|<!--\s*-->)*cartes?\s+en(?:\s|<!--\s*-->)*<b[^>]*>Éveil III</b>",
+        html,
+    )
+    awakening3_cards = int(re.sub(r"\s+", "", m_awakening3.group(1))) if m_awakening3 else 0
+
     m_series = re.search(r"<b[^>]*>([\d\s\u00a0\u202f]+)</b>(?:\s|<!--\s*-->)*licences? complètes?", html)
     series_completed = int(re.sub(r"\s+", "", m_series.group(1))) if m_series else 0
 
@@ -596,6 +602,7 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
         "boosters_opened": boosters_opened,
         "cards_count": cards_count,
         "takaradex_pct": takaradex_pct,
+        "awakening3_cards": awakening3_cards,
         "series_completed": series_completed,
         "solitaire_record": solitaire_record,
         "memory_record": memory_record,
@@ -1322,7 +1329,7 @@ with tab_stats:
             key=lambda x: (-x[1], -(x[2] or 0.0), x[0]),
         )
         render_leaderboard_card(
-            "🃏 Cards",
+            "🃏 Cards (Takaradex Completion)",
             "",
             [
                 (n, f"{c:,} ({d:.1f}%)" if d is not None else f"{c:,}", True)
@@ -1393,6 +1400,18 @@ with tab_stats:
             "",
             [(n, f"{v:,}", True) for n, v in aw_rows],
             format_numeric_leaderboard(data, "auctions_won", "AUCTIONS WON LEADERBOARD"),
+        )
+
+    with u2:
+        a3_rows = sorted(
+            [(p["name"], p.get("awakening3_cards")) for p in data if p.get("awakening3_cards") is not None],
+            key=lambda x: (-x[1], x[0]),
+        )
+        render_leaderboard_card(
+            "✨ Awakening III Cards",
+            "",
+            [(n, f"{v:,}", True) for n, v in a3_rows],
+            format_numeric_leaderboard(data, "awakening3_cards", "AWAKENING III CARDS LEADERBOARD"),
         )
 
 with tab_games:

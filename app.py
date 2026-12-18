@@ -1848,7 +1848,7 @@ with tab_players:
     with p_right:
         player_sort = st.selectbox(
             "Sort players by",
-            ["Alphabetical", "Badge Type", "First Day", "Days Played"],
+            ["Alphabetical", "Last Active", "Badge Type", "First Day", "Days Played"],
             index=0,
             key="players_sort",
             label_visibility="collapsed",
@@ -1864,7 +1864,13 @@ with tab_players:
         except Exception:
             return None
 
-    if player_sort == "Badge Type":
+    if player_sort == "Last Active":
+        sorted_players = sorted(
+            players.items(),
+            key=lambda x: (active_by_name.get(x[0]) or "", x[0].lower()),
+            reverse=True,
+        )
+    elif player_sort == "Badge Type":
         sorted_players = sorted(
             players.items(),
             key=lambda x: (BADGE_ORDER.get(badge_by_name.get(x[0]) or "", 99), x[0].lower()),

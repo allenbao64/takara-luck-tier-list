@@ -342,44 +342,49 @@ TORONTO_TZ = ZoneInfo("America/Toronto")
 # Tiers with MID LUCK centered around Takara Cards' real site-wide medians
 # and remaining tiers spread out evenly:
 # - Crown median: 0.10% -> MID centered at 0.09%-0.11%, step 0.03%
-CROWN_TIERS = [
-    ("WTF LUCK (0.18%+)", 0.18, float("inf")),
-    ("GOD LUCK (0.15%-0.17%)", 0.15, 0.18),
-    ("GOOD LUCK (0.12%-0.14%)", 0.12, 0.15),
-    ("MID LUCK (0.09%-0.11%)", 0.09, 0.12),
-    ("BAD LUCK (0.06%-0.08%)", 0.06, 0.09),
-    ("ASS LUCK (0.00%-0.05%)", 0.00, 0.06),
-]
+PCT_TIER_SPECS = {
+    # (median_key, default_median, step, mid_below_offset, header_name, pct_key, boosters_key)
+    "crown": ("crown_median_pct", 0.10, 0.03, 0.01, "CROWN LUCK TIER LIST", "crown_pct", "crown_boosters"),
+    "3star": ("star3_median_pct", 0.47, 0.05, 0.02, "3-STAR LUCK TIER LIST", "star3_pct", "star3_boosters"),
+    "2star": ("star2_median_pct", 1.00, 0.10, 0.05, "2-STAR LUCK TIER LIST", "star2_pct", None),
+}
 
-# - 3-Star median: 0.47% -> MID centered at 0.45%-0.49%, step 0.05%
-THREE_STAR_TIERS = [
-    ("WTF LUCK (0.60%+)", 0.60, float("inf")),
-    ("GOD LUCK (0.55%-0.59%)", 0.55, 0.60),
-    ("GOOD LUCK (0.50%-0.54%)", 0.50, 0.55),
-    ("MID LUCK (0.45%-0.49%)", 0.45, 0.50),
-    ("BAD LUCK (0.40%-0.44%)", 0.40, 0.45),
-    ("ASS LUCK (0.00%-0.39%)", 0.00, 0.40),
-]
 
-# - 2-Star median: 1.00% -> MID centered at 0.95%-1.04%, step 0.10%
-TWO_STAR_TIERS = [
-    ("WTF LUCK (1.25%+)", 1.25, float("inf")),
-    ("GOD LUCK (1.15%-1.24%)", 1.15, 1.25),
-    ("GOOD LUCK (1.05%-1.14%)", 1.05, 1.15),
-    ("MID LUCK (0.95%-1.04%)", 0.95, 1.05),
-    ("BAD LUCK (0.85%-0.94%)", 0.85, 0.95),
-    ("ASS LUCK (0.00%-0.84%)", 0.00, 0.85),
-]
+def build_pct_tiers(tier_type: str, data: List[Dict]) -> List[Tuple[str, float, float]]:
+    med_key, default_med, step, offset, _, _, _ = PCT_TIER_SPECS[tier_type]
+    med = float(get_median_value(data, med_key, default_med))
+    mid_low = max(0.0, round(med - offset, 2))
+    good_low = round(mid_low + step, 2)
+    god_low = round(mid_low + 2 * step, 2)
+    wtf_low = round(mid_low + 3 * step, 2)
+    bad_low = max(0.0, round(mid_low - step, 2))
+    return [
+        (f"WTF LUCK ({wtf_low:.2f}%+)", wtf_low, float("inf")),
+        (f"GOD LUCK ({god_low:.2f}%-{round(wtf_low - 0.01, 2):.2f}%)", god_low, wtf_low),
+        (f"GOOD LUCK ({good_low:.2f}%-{round(god_low - 0.01, 2):.2f}%)", good_low, god_low),
+        (f"MID LUCK ({mid_low:.2f}%-{round(good_low - 0.01, 2):.2f}%)", mid_low, good_low),
+        (f"BAD LUCK ({bad_low:.2f}%-{round(mid_low - 0.01, 2):.2f}%)", bad_low, mid_low),
+        (f"ASS LUCK (0.00%-{round(bad_low - 0.01, 2):.2f}%)", 0.00, bad_low),
+    ]
 
-# - Alt median: 191 boosters -> MID centered at 176-205, step 30 boosters (lower = luckier)
-ALT_TIERS = [
-    ("WTF LUCK (≤115 boosters)", 0, 116),
-    ("GOD LUCK (116-145 boosters)", 116, 146),
-    ("GOOD LUCK (146-175 boosters)", 146, 176),
-    ("MID LUCK (176-205 boosters)", 176, 206),
-    ("BAD LUCK (206-235 boosters)", 206, 236),
-    ("ASS LUCK (236+ boosters)", 236, float("inf")),
-]
+
+def build_alt_tiers(data: List[Dict]) -> List[Tuple[str, int, float]]:
+    med = int(round(get_median_value(data, "alt_boosters_median", 191)))
+    step = 30
+    mid_low = max(1, med - 15)
+    good_low = max(1, mid_low - step)
+    god_low = max(1, mid_low - 2 * step)
+    wtf_max = max(0, god_low - 1)
+    bad_low = mid_low + step
+    ass_low = mid_low + 2 * step
+    return [
+        (f"WTF LUCK (≤{wtf_max} boosters)", 0, god_low),
+        (f"GOD LUCK ({god_low}-{good_low - 1} boosters)", god_low, good_low),
+        (f"GOOD LUCK ({good_low}-{mid_low - 1} boosters)", good_low, mid_low),
+        (f"MID LUCK ({mid_low}-{bad_low - 1} boosters)", mid_low, bad_low),
+        (f"BAD LUCK ({bad_low}-{ass_low - 1} boosters)", bad_low, ass_low),
+        (f"ASS LUCK ({ass_low}+ boosters)", ass_low, float("inf")),
+    ]
 
 
 def load_players() -> Dict[str, str]:
@@ -993,15 +998,9 @@ def get_shared_store() -> Dict:
     return store
 
 
-TIER_CONFIG = {
-    "crown": (CROWN_TIERS, "crown_pct", "crown_boosters", "CROWN LUCK TIER LIST"),
-    "3star": (THREE_STAR_TIERS, "star3_pct", "star3_boosters", "3-STAR LUCK TIER LIST"),
-    "2star": (TWO_STAR_TIERS, "star2_pct", None, "2-STAR LUCK TIER LIST"),
-}
-
-
 def format_pct_tier_list(data: List[Dict], tier_type: str) -> str:
-    tiers, pct_key, boosters_key, header_name = TIER_CONFIG[tier_type]
+    _, _, _, _, header_name, pct_key, boosters_key = PCT_TIER_SPECS[tier_type]
+    tiers = build_pct_tiers(tier_type, data)
 
     tier_groups: Dict[str, List[Tuple[str, float, Optional[int]]]] = {name: [] for name, _, _ in tiers}
     for p in data:
@@ -1035,25 +1034,26 @@ def format_pct_tier_list(data: List[Dict], tier_type: str) -> str:
 
 
 def format_alt_tier_list(data: List[Dict]) -> str:
-    tier_groups: Dict[str, List[Tuple[str, int]]] = {name: [] for name, _, _ in ALT_TIERS}
+    alt_tiers = build_alt_tiers(data)
+    tier_groups: Dict[str, List[Tuple[str, int]]] = {name: [] for name, _, _ in alt_tiers}
     for p in data:
         boosters = p.get("alt_boosters")
         if boosters is None:
             continue
         assigned = False
-        for name, min_val, max_val in ALT_TIERS:
+        for name, min_val, max_val in alt_tiers:
             if min_val <= boosters < max_val or (max_val == float("inf") and boosters >= min_val):
                 tier_groups[name].append((p["name"], boosters))
                 assigned = True
                 break
         if not assigned:
-            tier_groups[ALT_TIERS[-1][0]].append((p["name"], boosters))
+            tier_groups[alt_tiers[-1][0]].append((p["name"], boosters))
 
     for name in tier_groups:
         tier_groups[name].sort(key=lambda x: (x[1], x[0]))
 
     lines = ["ALT LUCK TIER LIST", ""]
-    for name, _, _ in ALT_TIERS:
+    for name, _, _ in alt_tiers:
         lines.append(name)
         for player_name, boosters in tier_groups[name]:
             lines.append(f"{player_name} 1/{boosters} boosters")
@@ -1187,7 +1187,8 @@ def render_tier_card(
 
 
 def build_pct_groups(data: List[Dict], tier_type: str) -> List[Tuple[str, List[Tuple[str, str, Optional[str]]]]]:
-    tiers, pct_key, boosters_key, _ = TIER_CONFIG[tier_type]
+    _, _, _, _, _, pct_key, boosters_key = PCT_TIER_SPECS[tier_type]
+    tiers = build_pct_tiers(tier_type, data)
     groups: Dict[str, List[Tuple[str, float, Optional[int], Optional[str]]]] = {name: [] for name, _, _ in tiers}
     for p in data:
         pct = p.get(pct_key)
@@ -1227,22 +1228,23 @@ def build_pct_groups(data: List[Dict], tier_type: str) -> List[Tuple[str, List[T
 
 
 def build_alt_groups(data: List[Dict]) -> List[Tuple[str, List[Tuple[str, str, Optional[str]]]]]:
-    groups: Dict[str, List[Tuple[str, int]]] = {name: [] for name, _, _ in ALT_TIERS}
+    alt_tiers = build_alt_tiers(data)
+    groups: Dict[str, List[Tuple[str, int]]] = {name: [] for name, _, _ in alt_tiers}
     for p in data:
         boosters = p.get("alt_boosters")
         if boosters is None:
             continue
         assigned = False
-        for name, min_val, max_val in ALT_TIERS:
+        for name, min_val, max_val in alt_tiers:
             if min_val <= boosters < max_val or (max_val == float("inf") and boosters >= min_val):
                 groups[name].append((p["name"], boosters))
                 assigned = True
                 break
         if not assigned:
-            groups[ALT_TIERS[-1][0]].append((p["name"], boosters))
+            groups[alt_tiers[-1][0]].append((p["name"], boosters))
 
     result = []
-    for name, _, _ in ALT_TIERS:
+    for name, _, _ in alt_tiers:
         groups[name].sort(key=lambda x: (x[1], x[0]))
         formatted = [(pname, f"1/{b} boosters", None) for pname, b in groups[name]]
         result.append((name, formatted))

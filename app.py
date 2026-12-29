@@ -602,6 +602,9 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
     m_days_played = re.search(r">([\d\s\u00a0\u202f]+)\s+jours?\s+de\s+jeu</p>", html)
     days_played = int(re.sub(r"\s+", "", m_days_played.group(1))) if m_days_played else None
 
+    m_xp = re.search(r">([\d\s\u00a0\u202f]+)\s*XP</div>", html)
+    xp = int(re.sub(r"\s+", "", m_xp.group(1))) if m_xp else None
+
     crown_pity_hits = None
     crown_pity_count = None
     star3_pity_hits = None
@@ -657,6 +660,7 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
         "cards_sold": cards_sold,
         "best_sale": best_sale,
         "auctions_won": auctions_won,
+        "xp": xp,
     }
 
 
@@ -1601,6 +1605,20 @@ with tab_stats:
             "",
             [(n, f"{v:,}", True) for n, v in aw_rows],
             format_numeric_leaderboard(data, "auctions_won", "AUCTIONS WON LEADERBOARD"),
+        )
+
+    u1, u2, u3, u4 = st.columns(4, gap="small")
+
+    with u1:
+        xp_rows = sorted(
+            [(p["name"], p.get("xp")) for p in data if p.get("xp") is not None],
+            key=lambda x: (-x[1], x[0]),
+        )
+        render_leaderboard_card(
+            "⚡ XP",
+            "",
+            [(n, f"{v:,}", True) for n, v in xp_rows],
+            format_numeric_leaderboard(data, "xp", "XP LEADERBOARD"),
         )
 
 with tab_games:

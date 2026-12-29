@@ -1546,6 +1546,20 @@ with tab_stats:
         )
 
     with s4:
+        xp_rows = sorted(
+            [(p["name"], p.get("xp")) for p in data if p.get("xp") is not None],
+            key=lambda x: (-x[1], x[0]),
+        )
+        render_leaderboard_card(
+            "⚡ XP",
+            "",
+            [(n, f"{v:,}", True) for n, v in xp_rows],
+            format_numeric_leaderboard(data, "xp", "XP LEADERBOARD"),
+        )
+
+    t1, t2, t3, t4 = st.columns(4, gap="small")
+
+    with t1:
         a3_rows = sorted(
             [(p["name"], p.get("awakening3_cards")) for p in data if p.get("awakening3_cards") is not None],
             key=lambda x: (-x[1], x[0]),
@@ -1557,9 +1571,7 @@ with tab_stats:
             format_numeric_leaderboard(data, "awakening3_cards", "AWAKENING III CARDS LEADERBOARD"),
         )
 
-    t1, t2, t3, t4 = st.columns(4, gap="small")
-
-    with t1:
+    with t2:
         tr_rows = sorted(
             [(p["name"], p.get("trades")) for p in data if p.get("trades") is not None],
             key=lambda x: (-x[1], x[0]),
@@ -1571,7 +1583,7 @@ with tab_stats:
             format_numeric_leaderboard(data, "trades", "TRADES LEADERBOARD"),
         )
 
-    with t2:
+    with t3:
         cs_rows = sorted(
             [(p["name"], p.get("cards_sold")) for p in data if p.get("cards_sold") is not None],
             key=lambda x: (-x[1], x[0]),
@@ -1583,7 +1595,7 @@ with tab_stats:
             format_numeric_leaderboard(data, "cards_sold", "CARDS SOLD LEADERBOARD"),
         )
 
-    with t3:
+    with t4:
         bs_rows = sorted(
             [(p["name"], p.get("best_sale")) for p in data if p.get("best_sale") is not None],
             key=lambda x: (-x[1], x[0]),
@@ -1595,7 +1607,9 @@ with tab_stats:
             format_numeric_leaderboard(data, "best_sale", "BEST SALE LEADERBOARD"),
         )
 
-    with t4:
+    u1, u2, u3, u4 = st.columns(4, gap="small")
+
+    with u1:
         aw_rows = sorted(
             [(p["name"], p.get("auctions_won")) for p in data if p.get("auctions_won") is not None],
             key=lambda x: (-x[1], x[0]),
@@ -1605,20 +1619,6 @@ with tab_stats:
             "",
             [(n, f"{v:,}", True) for n, v in aw_rows],
             format_numeric_leaderboard(data, "auctions_won", "AUCTIONS WON LEADERBOARD"),
-        )
-
-    u1, u2, u3, u4 = st.columns(4, gap="small")
-
-    with u1:
-        xp_rows = sorted(
-            [(p["name"], p.get("xp")) for p in data if p.get("xp") is not None],
-            key=lambda x: (-x[1], x[0]),
-        )
-        render_leaderboard_card(
-            "⚡ XP",
-            "",
-            [(n, f"{v:,}", True) for n, v in xp_rows],
-            format_numeric_leaderboard(data, "xp", "XP LEADERBOARD"),
         )
 
 with tab_games:

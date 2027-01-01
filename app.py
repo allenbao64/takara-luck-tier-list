@@ -674,13 +674,18 @@ def _fetch_url_with_retries(url: str) -> Optional[str]:
             )
         },
     )
-    for attempt in range(3):
+    for attempt in range(5):
         try:
-            with urllib.request.urlopen(req, timeout=15) as resp:
+            with urllib.request.urlopen(req, timeout=20) as resp:
                 return resp.read().decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as e:
+            if attempt < 4:
+                retry_after = e.headers.get("Retry-After") if e.headers else None
+                wait = float(retry_after) if (retry_after and retry_after.isdigit()) else min(8.0, 1.0 * (2 ** attempt))
+                time.sleep(wait)
         except Exception:
-            if attempt < 2:
-                time.sleep(0.5 * (attempt + 1))
+            if attempt < 4:
+                time.sleep(min(6.0, 1.0 * (attempt + 1)))
     return None
 
 
@@ -869,7 +874,7 @@ def fetch_all_last_active(players_dict: Dict[str, str]) -> Dict[str, Optional[st
         name, raw_id = item
         return name, fetch_single_player_last_active(extract_player_id(raw_id))
 
-    with ThreadPoolExecutor(max_workers=8) as executor:
+    with ThreadPoolExecutor(max_workers=4) as executor:
         return dict(executor.map(_fetch_one, items))
 
 
@@ -891,7 +896,7 @@ def refresh_all_data(
     stats_res, wl_res, ser_res = [], [], []
     progress_bar = st.progress(0, text="Connecting to Takara Cards...") if show_progress else None
 
-    with ThreadPoolExecutor(max_workers=4) as executor:
+    with ThreadPoolExecutor(max_workers=2) as executor:
         for idx, (st_r, wl_r, sr_r) in enumerate(executor.map(_fetch_all_for_player, items)):
             pname = st_r["name"]
             if (

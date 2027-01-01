@@ -1,63 +1,103 @@
 {
-  "updated_time": "dec 9 2026 at 07:57 PM ET",
+  "updated_time": "jan 1 2027 at 03:47 PM ET",
   "data": [
     {
       "name": "Allen",
       "pid": "a1aded13-304b-4c43-8250-bc5b8bc83c6e",
       "items": [
         {
-          "name": "Lucy Heartfilia",
-          "series": "Fairy Tail",
+          "name": "Kaoruko Waguri",
+          "series": "The Fragrant Flower Blooms With Dignity",
           "rarity": 7,
-          "rank": 365,
+          "rank": 243,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Makoto Yuuki",
+          "series": "Persona 3",
+          "rarity": 6,
+          "rank": 874,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Elaina",
+          "series": "Wandering Witch: The Journey of Elaina",
+          "rarity": 7,
+          "rank": 281,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Riza Hawkeye",
-          "series": "Fullmetal Alchemist",
+          "name": "Chihaya Ayase",
+          "series": "Chihayafuru",
           "rarity": 7,
-          "rank": 400,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Nana Oosaki",
-          "series": "NANA",
-          "rarity": 8,
-          "rank": 172,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Rin Toosaka",
-          "series": "Fate/stay night",
-          "rarity": 8,
-          "rank": 86,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Wendy Marvell",
-          "series": "Fairy Tail",
-          "rarity": 6,
-          "rank": 1093,
+          "rank": 765,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Artoria Pendragon",
-          "series": "Fate/Zero",
-          "rarity": 8,
-          "rank": 93,
+          "name": "Sheila",
+          "series": "Wandering Witch: The Journey of Elaina",
+          "rarity": 3,
+          "rank": 7072,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "King Bradley",
-          "series": "Fullmetal Alchemist",
-          "rarity": 6,
-          "rank": 1016,
+          "name": "Amnesia",
+          "series": "Wandering Witch: The Journey of Elaina",
+          "rarity": 2,
+          "rank": 7793,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Mina",
+          "series": "Wandering Witch: The Journey of Elaina",
+          "rarity": 1,
+          "rank": 17914,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Soutarou Tsumugi",
+          "series": "The Fragrant Flower Blooms With Dignity",
+          "rarity": 1,
+          "rank": 19895,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Yui Kanakura",
+          "series": "Nisekoi",
+          "rarity": 2,
+          "rank": 12074,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Hana Kirisaki",
+          "series": "Nisekoi",
+          "rarity": 1,
+          "rank": 15877,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Yuka",
+          "series": "Elfen Lied",
+          "rarity": 2,
+          "rank": 11930,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Mayu",
+          "series": "Elfen Lied",
+          "rarity": 2,
+          "rank": 8427,
           "rank_letter": "",
           "is_alt": false
         }
@@ -68,74 +108,74 @@
       "pid": "2c4ed832-87a2-41ab-a527-6c17a61960f1",
       "items": [
         {
-          "name": "Edward Elric",
-          "series": "Fullmetal Alchemist",
-          "rarity": 8,
-          "rank": 31,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Roy Mustang",
-          "series": "Fullmetal Alchemist",
-          "rarity": 8,
-          "rank": 67,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Kana Arima",
-          "series": "OSHI NO KO",
-          "rarity": 8,
-          "rank": 95,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Kana Arima",
-          "series": "OSHI NO KO",
-          "rarity": 8,
-          "rank": 95,
-          "rank_letter": "",
-          "is_alt": true
-        },
-        {
           "name": "Joseph Joestar",
           "series": "JoJo's Bizarre Adventure",
           "rarity": 8,
-          "rank": 37,
+          "rank": 38,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Baran",
-          "series": "Dragon Quest: The Adventure of Dai",
-          "rarity": 2,
-          "rank": 12187,
+          "name": "Luffy Monkey",
+          "series": "ONE PIECE",
+          "rarity": 8,
+          "rank": 5,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Ventus",
-          "series": "Kingdom Hearts",
-          "rarity": 2,
-          "rank": 10780,
+          "name": "Jacqueline O. Lantern Dupre",
+          "series": "Soul Eater",
+          "rarity": 1,
+          "rank": 19988,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Sadayo Kawakami",
-          "series": "PERSONA5 the Animation",
+          "name": "Winter Schnee",
+          "series": "RWBY",
+          "rarity": 1,
+          "rank": 19039,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Senjumaru Shutara",
+          "series": "Bleach",
+          "rarity": 4,
+          "rank": 3842,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Wataru",
+          "series": "Pokémon",
+          "rarity": 1,
+          "rank": 14717,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Tatsuki Arisawa",
+          "series": "Bleach",
           "rarity": 3,
-          "rank": 4392,
+          "rank": 5559,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Caroline",
-          "series": "PERSONA5 the Animation",
-          "rarity": 2,
-          "rank": 12076,
+          "name": "Larxene",
+          "series": "Kingdom Hearts",
+          "rarity": 1,
+          "rank": 18076,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Wiz",
+          "series": "KONOSUBA -God's blessing on this wonderful world!",
+          "rarity": 6,
+          "rank": 820,
           "rank_letter": "",
           "is_alt": false
         }
@@ -146,74 +186,74 @@
       "pid": "d2bce75c-0ab3-4f78-a682-cd3d7403ece2",
       "items": [
         {
-          "name": "Lucy",
-          "series": "Cyberpunk: Edgerunners",
+          "name": "Hisoka Morow",
+          "series": "Hunter x Hunter",
           "rarity": 8,
-          "rank": 144,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Monica Everett",
-          "series": "Secrets of the Silent Witch",
-          "rarity": 8,
-          "rank": 1018,
+          "rank": 76,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Wendy Marvell",
-          "series": "Fairy Tail",
+          "name": "Keqing",
+          "series": "Genshin Impact",
+          "rarity": 4,
+          "rank": 3208,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Amiya",
+          "series": "Arknights",
+          "rarity": 4,
+          "rank": 2827,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Admire Vega",
+          "series": "Umamusume: Pretty Derby",
+          "rarity": 5,
+          "rank": 4007,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Shu",
+          "series": "Arknights",
+          "rarity": 1,
+          "rank": 19894,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Lappland",
+          "series": "Arknights",
+          "rarity": 3,
+          "rank": 6998,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Alluka Zoldyck",
+          "series": "Hunter x Hunter",
           "rarity": 6,
-          "rank": 1093,
+          "rank": 1069,
           "rank_letter": "",
-          "is_alt": true
+          "is_alt": false
         },
         {
-          "name": "Yasushi Takagi",
-          "series": "NANA",
+          "name": "Komugi",
+          "series": "Hunter x Hunter",
           "rarity": 6,
-          "rank": 706,
-          "rank_letter": "",
-          "is_alt": true
-        },
-        {
-          "name": "Blaze",
-          "series": "Arknights",
-          "rarity": 2,
-          "rank": 9903,
+          "rank": 1088,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Rosmontis",
-          "series": "Arknights",
-          "rarity": 2,
-          "rank": 9977,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Franka",
-          "series": "Arknights",
-          "rarity": 2,
-          "rank": 13089,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Nearl",
-          "series": "Arknights",
-          "rarity": 2,
-          "rank": 10910,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Skadi",
-          "series": "Arknights",
-          "rarity": 2,
-          "rank": 9978,
+          "name": "Ging Freecss",
+          "series": "Hunter x Hunter",
+          "rarity": 5,
+          "rank": 1230,
           "rank_letter": "",
           "is_alt": false
         }
@@ -224,58 +264,58 @@
       "pid": "1648c714-0e64-407c-b652-b4c66ea0e3d0",
       "items": [
         {
-          "name": "Monica Everett",
-          "series": "Secrets of the Silent Witch",
-          "rarity": 8,
-          "rank": 1018,
-          "rank_letter": "",
-          "is_alt": true
-        },
-        {
-          "name": "Rem",
-          "series": "Re:ZERO -Starting Life in Another World-",
-          "rarity": 8,
-          "rank": 41,
-          "rank_letter": "",
-          "is_alt": true
-        },
-        {
-          "name": "Hitagi Senjougahara",
-          "series": "Monogatari Series",
-          "rarity": 8,
-          "rank": 60,
-          "rank_letter": "",
-          "is_alt": true
-        },
-        {
-          "name": "Rei Kiriyama",
-          "series": "March comes in like a lion",
+          "name": "Elaina",
+          "series": "Wandering Witch: The Journey of Elaina",
           "rarity": 7,
-          "rank": 234,
+          "rank": 281,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Akane Kurokawa",
-          "series": "OSHI NO KO",
-          "rarity": 7,
-          "rank": 233,
+          "name": "Maomao",
+          "series": "The Apothecary Diaries",
+          "rarity": 8,
+          "rank": 11,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Takagi",
-          "series": "Teasing Master Takagi-san",
+          "name": "Hina Chouno",
+          "series": "Blue Box",
+          "rarity": 8,
+          "rank": 197,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Arisu Sakayanagi",
+          "series": "Classroom of the Elite",
           "rarity": 6,
-          "rank": 518,
+          "rank": 990,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Nadeshiko Kagamihara",
-          "series": "Laid-Back Camp",
-          "rarity": 6,
-          "rank": 555,
+          "name": "Iroha Sakayori",
+          "series": "Cosmic Princess Kaguya!",
+          "rarity": 5,
+          "rank": 1409,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Kaguya",
+          "series": "Cosmic Princess Kaguya!",
+          "rarity": 5,
+          "rank": 1454,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Aoba Suzukaze",
+          "series": "NEW GAME!",
+          "rarity": 5,
+          "rank": 1532,
           "rank_letter": "",
           "is_alt": true
         }
@@ -286,76 +326,76 @@
       "pid": "f0c272c0-2031-44c6-94ea-05de973579a5",
       "items": [
         {
-          "name": "Kana Arima",
-          "series": "OSHI NO KO",
+          "name": "Jackal",
+          "series": "Fairy Tail",
+          "rarity": 1,
+          "rank": 18905,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Jellal Fernandes",
+          "series": "Fairy Tail",
+          "rarity": 5,
+          "rank": 1123,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Wendy Marvell",
+          "series": "Fairy Tail",
+          "rarity": 5,
+          "rank": 1135,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Mirajane Strauss",
+          "series": "Fairy Tail",
+          "rarity": 5,
+          "rank": 1138,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Gajeel Redfox",
+          "series": "Fairy Tail",
+          "rarity": 5,
+          "rank": 1152,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Brandish μ",
+          "series": "Fairy Tail",
+          "rarity": 3,
+          "rank": 4103,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Angel",
+          "series": "Fairy Tail",
+          "rarity": 2,
+          "rank": 7129,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Flare Corona",
+          "series": "Fairy Tail",
+          "rarity": 2,
+          "rank": 7135,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Maomao",
+          "series": "The Apothecary Diaries",
           "rarity": 8,
-          "rank": 95,
+          "rank": 11,
           "rank_letter": "",
           "is_alt": true
-        },
-        {
-          "name": "Kana Arima",
-          "series": "OSHI NO KO",
-          "rarity": 8,
-          "rank": 95,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Kaori Miyazono",
-          "series": "Your lie in April",
-          "rarity": 8,
-          "rank": 142,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Makarov Dreyar",
-          "series": "Fairy Tail",
-          "rarity": 4,
-          "rank": 3805,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Loke",
-          "series": "Fairy Tail",
-          "rarity": 4,
-          "rank": 2864,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Felix Ridill",
-          "series": "Secrets of the Silent Witch",
-          "rarity": 2,
-          "rank": 8431,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Lana Colette",
-          "series": "Secrets of the Silent Witch",
-          "rarity": 2,
-          "rank": 7828,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Kumiko Oumae",
-          "series": "Sound! Euphonium",
-          "rarity": 7,
-          "rank": 316,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Nozomi Kasaki",
-          "series": "Sound! Euphonium",
-          "rarity": 4,
-          "rank": 2573,
-          "rank_letter": "",
-          "is_alt": false
         }
       ]
     },
@@ -367,71 +407,71 @@
           "name": "Luffy Monkey",
           "series": "ONE PIECE",
           "rarity": 8,
-          "rank": 3,
+          "rank": 5,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Joseph Joestar",
+          "name": "Joutarou Kuujou",
           "series": "JoJo's Bizarre Adventure",
           "rarity": 8,
-          "rank": 37,
+          "rank": 73,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Zoro Roronoa",
-          "series": "ONE PIECE",
-          "rarity": 8,
-          "rank": 6,
+          "name": "Shigekiyo Yanguu",
+          "series": "JoJo's Bizarre Adventure",
+          "rarity": 3,
+          "rank": 5491,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Katsuki Bakugou",
-          "series": "My Hero Academia",
+          "name": "Dio Brando",
+          "series": "JoJo's Bizarre Adventure",
           "rarity": 8,
-          "rank": 42,
+          "rank": 139,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Naruto Uzumaki",
+          "series": "Naruto",
+          "rarity": 8,
+          "rank": 35,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Kuma Bartholomew",
-          "series": "ONE PIECE",
-          "rarity": 6,
-          "rank": 1034,
+          "name": "Danny",
+          "series": "JoJo's Bizarre Adventure",
+          "rarity": 2,
+          "rank": 13026,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Tonio Trussardi",
+          "name": "Guang Lu",
+          "series": "Link Click",
+          "rarity": 7,
+          "rank": 461,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Yukako Yamagishi",
           "series": "JoJo's Bizarre Adventure",
           "rarity": 4,
-          "rank": 3941,
+          "rank": 2811,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Rayleigh Silvers",
-          "series": "ONE PIECE",
-          "rarity": 5,
-          "rank": 1140,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Yukiko Amagi",
-          "series": "Persona 4 the Animation",
-          "rarity": 4,
-          "rank": 2768,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Tamaki Damo",
+          "name": "Joushuu Higashikata",
           "series": "JoJo's Bizarre Adventure",
-          "rarity": 1,
-          "rank": 17188,
+          "rarity": 2,
+          "rank": 7413,
           "rank_letter": "",
           "is_alt": false
         }
@@ -442,58 +482,58 @@
       "pid": "2df8e4af-71ba-4044-a11a-0f7502e130f8",
       "items": [
         {
-          "name": "Rimuru Tempest",
-          "series": "That Time I Got Reincarnated as a Slime",
+          "name": "Xiaoshi Cheng",
+          "series": "Link Click",
           "rarity": 8,
-          "rank": 79,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Katsuki Bakugou",
-          "series": "My Hero Academia",
-          "rarity": 8,
-          "rank": 42,
+          "rank": 421,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Munemasa Ibuki",
-          "series": "Inazuma Eleven GO",
+          "name": "Guang Lu",
+          "series": "Link Click",
+          "rarity": 7,
+          "rank": 461,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Admire Vega",
+          "series": "Umamusume: Pretty Derby",
+          "rarity": 5,
+          "rank": 4007,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Derrick Berg",
+          "series": "Lord of Mysteries",
           "rarity": 2,
-          "rank": 12913,
+          "rank": 12023,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Ryouhei Haizaki",
-          "series": "Inazuma Eleven",
+          "name": "Roselle Gustav",
+          "series": "Lord of Mysteries",
           "rarity": 2,
-          "rank": 11156,
+          "rank": 12899,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Reina Yagami",
-          "series": "Inazuma Eleven",
-          "rarity": 2,
-          "rank": 11703,
+          "name": "Sharron",
+          "series": "Lord of Mysteries",
+          "rarity": 1,
+          "rank": 19109,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Ranmaru Kirino",
-          "series": "Inazuma Eleven GO",
-          "rarity": 2,
-          "rank": 10186,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Atsuya Fubuki",
-          "series": "Inazuma Eleven",
-          "rarity": 2,
-          "rank": 11616,
+          "name": "X",
+          "series": "To Be Hero X",
+          "rarity": 6,
+          "rank": 1076,
           "rank_letter": "",
           "is_alt": false
         }
@@ -504,44 +544,60 @@
       "pid": "9a1a781e-0a04-42b5-ae3d-8f883e22f02c",
       "items": [
         {
-          "name": "Senbei Norimaki",
-          "series": "Dragon Ball",
+          "name": "Fukasaku",
+          "series": "Naruto",
           "rarity": 1,
-          "rank": 18934,
+          "rank": 13696,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Simon",
-          "series": "Gurren Lagann",
+          "name": "Guruko",
+          "series": "Naruto",
+          "rarity": 1,
+          "rank": 17483,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Ibiki Morino",
+          "series": "Naruto",
+          "rarity": 1,
+          "rank": 16368,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Chojuro",
+          "series": "Naruto",
+          "rarity": 1,
+          "rank": 14928,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Katsuyu",
+          "series": "Naruto",
+          "rarity": 1,
+          "rank": 15150,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Gaara",
+          "series": "Naruto",
+          "rarity": 7,
+          "rank": 202,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Naruto Uzumaki",
+          "series": "Naruto",
           "rarity": 8,
-          "rank": 167,
+          "rank": 35,
           "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Koko-jii",
-          "series": "Gurren Lagann",
-          "rarity": 1,
-          "rank": 16552,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Kamina",
-          "series": "Gurren Lagann",
-          "rarity": 8,
-          "rank": 140,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Darry Adai",
-          "series": "Gurren Lagann",
-          "rarity": 1,
-          "rank": 13730,
-          "rank_letter": "",
-          "is_alt": false
+          "is_alt": true
         }
       ]
     },
@@ -550,58 +606,74 @@
       "pid": "c17facb6-98bc-4b78-9c12-b70baa3c31f1",
       "items": [
         {
-          "name": "Akane Kurokawa",
-          "series": "OSHI NO KO",
-          "rarity": 7,
-          "rank": 233,
+          "name": "Maomao",
+          "series": "The Apothecary Diaries",
+          "rarity": 8,
+          "rank": 11,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Monica Everett",
-          "series": "Secrets of the Silent Witch",
+          "name": "Yor Forger",
+          "series": "SPY x FAMILY",
           "rarity": 8,
-          "rank": 1018,
+          "rank": 59,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Taiga Aisaka",
-          "series": "Toradora!",
-          "rarity": 8,
-          "rank": 161,
-          "rank_letter": "",
-          "is_alt": true
-        },
-        {
-          "name": "Hitagi Senjougahara",
-          "series": "Monogatari Series",
-          "rarity": 8,
-          "rank": 60,
-          "rank_letter": "",
-          "is_alt": true
-        },
-        {
-          "name": "Miku Nakano",
-          "series": "The Quintessential Quintuplets",
-          "rarity": 8,
-          "rank": 101,
+          "name": "Kiria",
+          "series": "Fairy Tail",
+          "rarity": 1,
+          "rank": 19711,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Tsubame Narumi",
+          "name": "Aoba Suzukaze",
           "series": "NEW GAME!",
-          "rarity": 1,
-          "rank": 14265,
+          "rarity": 5,
+          "rank": 1532,
           "rank_letter": "",
-          "is_alt": false
+          "is_alt": true
         },
         {
-          "name": "Merrily",
-          "series": "WITCHRIV",
+          "name": "Kiyotaka Ayanokouji",
+          "series": "Classroom of the Elite",
+          "rarity": 8,
+          "rank": 49,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Twenty-Fifth Baam",
+          "series": "Tower of God",
+          "rarity": 6,
+          "rank": 569,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Endorsi Jahad",
+          "series": "Tower of God",
+          "rarity": 6,
+          "rank": 1065,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Garam Jahad",
+          "series": "Tower of God",
+          "rarity": 4,
+          "rank": 12201,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Jackal",
+          "series": "Fairy Tail",
           "rarity": 1,
-          "rank": 15788,
+          "rank": 18905,
           "rank_letter": "",
           "is_alt": false
         }
@@ -612,18 +684,58 @@
       "pid": "a2ec51b2-39dd-4057-be3d-88f6e034d4c4",
       "items": [
         {
-          "name": "John",
-          "series": "SHADOWS HOUSE",
-          "rarity": 4,
-          "rank": 3664,
+          "name": "Makima",
+          "series": "Chainsaw Man",
+          "rarity": 8,
+          "rank": 16,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Ollie",
-          "series": "SHADOWS HOUSE",
+          "name": "Rika Furude",
+          "series": "When They Cry",
+          "rarity": 0,
+          "rank": 513,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Satoko Kirigaya",
+          "series": "Firefly Wedding",
+          "rarity": 4,
+          "rank": 3235,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Nene Yashiro",
+          "series": "Toilet-bound Hanako-kun",
+          "rarity": 7,
+          "rank": 408,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Hina Kagiyama",
+          "series": "Touhou Project",
           "rarity": 1,
-          "rank": 14880,
+          "rank": 19326,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Hitoko Niimi",
+          "series": "You and I Are Polar Opposites",
+          "rarity": 1,
+          "rank": 19924,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Renako Amaori",
+          "series": "There's No Freaking Way I'll Be Your Lover! Unless…",
+          "rarity": 5,
+          "rank": 2040,
           "rank_letter": "",
           "is_alt": false
         }
@@ -634,58 +746,58 @@
       "pid": "c2ec7068-dfc9-484e-8698-9a1d37e4fdb8",
       "items": [
         {
-          "name": "Ram",
-          "series": "Re:ZERO -Starting Life in Another World-",
+          "name": "Kagura",
+          "series": "Gintama",
           "rarity": 7,
-          "rank": 388,
+          "rank": 270,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Hitagi Senjougahara",
-          "series": "Monogatari Series",
+          "name": "Maomao",
+          "series": "The Apothecary Diaries",
           "rarity": 8,
-          "rank": 60,
+          "rank": 11,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Yotsuba Nakano",
-          "series": "The Quintessential Quintuplets",
+          "name": "Marin Kitagawa",
+          "series": "My Dress-Up Darling",
+          "rarity": 8,
+          "rank": 33,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Chihaya Ayase",
+          "series": "Chihayafuru",
           "rarity": 7,
-          "rank": 314,
+          "rank": 765,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Nadeshiko Kagamihara",
-          "series": "Laid-Back Camp",
+          "name": "Noelle Silva",
+          "series": "Black Clover",
+          "rarity": 7,
+          "rank": 340,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Yor Forger",
+          "series": "SPY x FAMILY",
+          "rarity": 8,
+          "rank": 59,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Mash Kyrielight",
+          "series": "Fate/Grand Order",
           "rarity": 6,
-          "rank": 555,
-          "rank_letter": "",
-          "is_alt": true
-        },
-        {
-          "name": "Yui Hirasawa",
-          "series": "K-ON!",
-          "rarity": 7,
-          "rank": 247,
-          "rank_letter": "",
-          "is_alt": true
-        },
-        {
-          "name": "Rem",
-          "series": "Re:ZERO -Starting Life in Another World-",
-          "rarity": 8,
-          "rank": 41,
-          "rank_letter": "",
-          "is_alt": true
-        },
-        {
-          "name": "Rei Kiriyama",
-          "series": "March comes in like a lion",
-          "rarity": 7,
-          "rank": 234,
+          "rank": 1079,
           "rank_letter": "",
           "is_alt": true
         }
@@ -696,74 +808,98 @@
       "pid": "c88ff315-a4a7-42dd-b86b-eff617cb4e04",
       "items": [
         {
-          "name": "Methode",
-          "series": "Frieren: Beyond Journey's End",
+          "name": "Kakeru Sengoku",
+          "series": "Horimiya",
           "rarity": 4,
-          "rank": 3179,
+          "rank": 2262,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Macht",
-          "series": "Frieren: Beyond Journey's End",
+          "name": "Souta Hori",
+          "series": "Horimiya",
+          "rarity": 4,
+          "rank": 2906,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Yuriko Hori",
+          "series": "Horimiya",
           "rarity": 3,
-          "rank": 4251,
+          "rank": 5875,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Ai Kunogi",
-          "series": "SHIROBAKO",
-          "rarity": 1,
-          "rank": 18054,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Linie",
-          "series": "Frieren: Beyond Journey's End",
+          "name": "Shin Yasuda",
+          "series": "Horimiya",
           "rarity": 2,
-          "rank": 8522,
+          "rank": 8437,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Mamori Anezaki",
-          "series": "Eyeshield 21",
-          "rarity": 2,
-          "rank": 10338,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Gen Takekura",
-          "series": "Eyeshield 21",
+          "name": "Makio Tanihara",
+          "series": "Horimiya",
           "rarity": 1,
-          "rank": 16545,
+          "rank": 14959,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Tsurugi no Sato no Satoosa",
-          "series": "Frieren: Beyond Journey's End",
-          "rarity": 1,
-          "rank": 19250,
+          "name": "Ryuk",
+          "series": "Death Note",
+          "rarity": 7,
+          "rank": 203,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Miyokichi",
-          "series": "Showa Genroku Rakugo Shinju",
+          "name": "Gaara",
+          "series": "Naruto",
+          "rarity": 7,
+          "rank": 202,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Acier Silva",
+          "series": "Black Clover",
           "rarity": 2,
-          "rank": 8536,
+          "rank": 12982,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Hermit Mio",
-          "series": "EDENS ZERO",
+          "name": "Towa",
+          "series": "That Time I Got Reincarnated as a Slime",
+          "rarity": 2,
+          "rank": 13036,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Jackal",
+          "series": "Fairy Tail",
+          "rarity": 1,
+          "rank": 18905,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Jun Shiomi",
+          "series": "Food Wars!",
+          "rarity": 2,
+          "rank": 13002,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Sango",
+          "series": "Pokémon Horizons: The Series",
           "rarity": 3,
-          "rank": 4439,
+          "rank": 7004,
           "rank_letter": "",
           "is_alt": false
         }
@@ -774,60 +910,76 @@
       "pid": "65f3380e-7d30-4b04-8c67-6d5965946f1a",
       "items": [
         {
-          "name": "Rem",
-          "series": "Re:ZERO -Starting Life in Another World-",
+          "name": "Maomao",
+          "series": "The Apothecary Diaries",
           "rarity": 8,
-          "rank": 41,
+          "rank": 11,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Kana Arima",
-          "series": "OSHI NO KO",
+          "name": "Xiaoshi Cheng",
+          "series": "Link Click",
           "rarity": 8,
-          "rank": 95,
+          "rank": 421,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Akane Kurokawa",
-          "series": "OSHI NO KO",
-          "rarity": 7,
-          "rank": 233,
-          "rank_letter": "",
-          "is_alt": true
-        },
-        {
-          "name": "Yui Hirasawa",
-          "series": "K-ON!",
-          "rarity": 7,
-          "rank": 247,
-          "rank_letter": "",
-          "is_alt": true
-        },
-        {
-          "name": "Ram",
-          "series": "Re:ZERO -Starting Life in Another World-",
-          "rarity": 7,
-          "rank": 388,
-          "rank_letter": "",
-          "is_alt": true
-        },
-        {
-          "name": "Yotsugi Ononoki",
-          "series": "Monogatari Series",
+          "name": "Guang Lu",
+          "series": "Link Click",
           "rarity": 7,
           "rank": 461,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Usagi Tsukino",
-          "series": "Sailor Moon",
-          "rarity": 6,
-          "rank": 629,
+          "name": "Chihaya Ayase",
+          "series": "Chihayafuru",
+          "rarity": 7,
+          "rank": 765,
           "rank_letter": "",
           "is_alt": true
+        },
+        {
+          "name": "Sodachi Oikura",
+          "series": "Monogatari Series",
+          "rarity": 6,
+          "rank": 953,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Yuuko Ichihara",
+          "series": "xxxHOLiC",
+          "rarity": 7,
+          "rank": 993,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Marin Kitagawa",
+          "series": "My Dress-Up Darling",
+          "rarity": 8,
+          "rank": 33,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Kagura",
+          "series": "Gintama",
+          "rarity": 7,
+          "rank": 270,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Tsukihi Araragi",
+          "series": "Monogatari Series",
+          "rarity": 6,
+          "rank": 1094,
+          "rank_letter": "",
+          "is_alt": false
         }
       ]
     },
@@ -836,26 +988,34 @@
       "pid": "55ee5da6-35cf-4050-8d39-b209f4ac483e",
       "items": [
         {
-          "name": "Luffy Monkey",
-          "series": "ONE PIECE",
-          "rarity": 8,
-          "rank": 3,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
           "name": "Kaguya Shinomiya",
           "series": "Kaguya-sama: Love is War",
           "rarity": 8,
-          "rank": 30,
+          "rank": 26,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Rintarou Okabe",
+          "name": "Kurisu Makise",
           "series": "Steins;Gate",
           "rarity": 8,
-          "rank": 21,
+          "rank": 17,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Bay Whitey",
+          "series": "ONE PIECE",
+          "rarity": 0,
+          "rank": null,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Stacey Pilgrim",
+          "series": "Scott Pilgrim Takes Off",
+          "rarity": 1,
+          "rank": 19880,
           "rank_letter": "",
           "is_alt": false
         }
@@ -866,58 +1026,74 @@
       "pid": "b0d90548-15f2-4f6d-814d-6258cd3c0534",
       "items": [
         {
-          "name": "Lily Shirogane",
-          "series": "Aikatsu Stars!",
-          "rarity": 4,
-          "rank": 8539,
+          "name": "Marin Kitagawa",
+          "series": "My Dress-Up Darling",
+          "rarity": 8,
+          "rank": 33,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Mafuyu Asahina",
-          "series": "COLORFUL STAGE! The Movie: A Miku Who Can't Sing",
+          "name": "Shiki Ryougi",
+          "series": "the Garden of sinners",
+          "rarity": 7,
+          "rank": 366,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Nene Yashiro",
+          "series": "Toilet-bound Hanako-kun",
+          "rarity": 7,
+          "rank": 408,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Iroha Sakayori",
+          "series": "Cosmic Princess Kaguya!",
           "rarity": 5,
-          "rank": 2324,
+          "rank": 1409,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Hitori Gotou",
-          "series": "BOCCHI THE ROCK!",
-          "rarity": 8,
-          "rank": 87,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Monica Everett",
-          "series": "Secrets of the Silent Witch",
-          "rarity": 8,
-          "rank": 1018,
+          "name": "Kaguya",
+          "series": "Cosmic Princess Kaguya!",
+          "rarity": 5,
+          "rank": 1454,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Camilla",
-          "series": "Lapis Re:LiGHTs",
-          "rarity": 2,
-          "rank": 12085,
+          "name": "Admire Vega",
+          "series": "Umamusume: Pretty Derby",
+          "rarity": 5,
+          "rank": 4007,
           "rank_letter": "",
-          "is_alt": false
+          "is_alt": true
         },
         {
-          "name": "Garnet",
-          "series": "Lapis Re:LiGHTs",
-          "rarity": 1,
-          "rank": 15946,
+          "name": "Mash Kyrielight",
+          "series": "Fate/Grand Order",
+          "rarity": 6,
+          "rank": 1079,
           "rank_letter": "",
-          "is_alt": false
+          "is_alt": true
         },
         {
-          "name": "Kana Arima",
-          "series": "OSHI NO KO",
-          "rarity": 8,
-          "rank": 95,
+          "name": "Aoba Suzukaze",
+          "series": "NEW GAME!",
+          "rarity": 5,
+          "rank": 1532,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Saki Ayase",
+          "series": "Days with My Stepsister",
+          "rarity": 5,
+          "rank": 1588,
           "rank_letter": "",
           "is_alt": true
         }
@@ -928,10 +1104,10 @@
       "pid": "fdf4c6e9-17ff-4f76-8ff5-826b525217d5",
       "items": [
         {
-          "name": "Alphonse Elric",
+          "name": "Edward Elric",
           "series": "Fullmetal Alchemist",
           "rarity": 8,
-          "rank": 190,
+          "rank": 31,
           "rank_letter": "",
           "is_alt": false
         },
@@ -939,15 +1115,15 @@
           "name": "Thorfinn Karlsefni",
           "series": "Vinland Saga",
           "rarity": 8,
-          "rank": 17,
+          "rank": 18,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Jolyne Kuujou",
-          "series": "JoJo's Bizarre Adventure",
+          "name": "Luffy Monkey",
+          "series": "ONE PIECE",
           "rarity": 8,
-          "rank": 173,
+          "rank": 5,
           "rank_letter": "",
           "is_alt": false
         },
@@ -955,15 +1131,15 @@
           "name": "Frieren",
           "series": "Frieren: Beyond Journey's End",
           "rarity": 8,
-          "rank": 15,
+          "rank": 13,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Askeladd",
-          "series": "Vinland Saga",
+          "name": "Gokuu Son",
+          "series": "Dragon Ball",
           "rarity": 8,
-          "rank": 39,
+          "rank": 128,
           "rank_letter": "",
           "is_alt": false
         }
@@ -974,42 +1150,58 @@
       "pid": "5ec7defa-640b-4c65-8d02-03e984868533",
       "items": [
         {
-          "name": "Frieren",
-          "series": "Frieren: Beyond Journey's End",
-          "rarity": 8,
-          "rank": 15,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Qifrey",
-          "series": "Witch Hat Atelier",
-          "rarity": 7,
-          "rank": 463,
-          "rank_letter": "",
-          "is_alt": true
-        },
-        {
           "name": "Maomao",
           "series": "The Apothecary Diaries",
           "rarity": 8,
-          "rank": 14,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Tooru Oikawa",
-          "series": "HAIKYU!!",
-          "rarity": 8,
-          "rank": 143,
+          "rank": 11,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Yasushi Takagi",
-          "series": "NANA",
+          "name": "Xiaoshi Cheng",
+          "series": "Link Click",
+          "rarity": 8,
+          "rank": 421,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Guang Lu",
+          "series": "Link Click",
+          "rarity": 7,
+          "rank": 461,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Reinhard von Lohengramm",
+          "series": "Legend of the Galactic Heroes",
           "rarity": 6,
-          "rank": 706,
+          "rank": 730,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Chihaya Ayase",
+          "series": "Chihayafuru",
+          "rarity": 7,
+          "rank": 765,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Elaina",
+          "series": "Wandering Witch: The Journey of Elaina",
+          "rarity": 7,
+          "rank": 281,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Hisoka Morow",
+          "series": "Hunter x Hunter",
+          "rarity": 8,
+          "rank": 76,
           "rank_letter": "",
           "is_alt": true
         }
@@ -1020,18 +1212,10 @@
       "pid": "c9a3dea9-50bb-43d1-8265-5dc971fa5fb5",
       "items": [
         {
-          "name": "Megumi Tadokoro",
-          "series": "Food Wars!",
-          "rarity": 6,
-          "rank": 813,
-          "rank_letter": "",
-          "is_alt": true
-        },
-        {
           "name": "Rikka Takanashi",
           "series": "Love, Chunibyo & Other Delusions",
-          "rarity": 8,
-          "rank": 179,
+          "rarity": 0,
+          "rank": 174,
           "rank_letter": "",
           "is_alt": true
         },
@@ -1039,7 +1223,7 @@
           "name": "Miku Nakano",
           "series": "The Quintessential Quintuplets",
           "rarity": 8,
-          "rank": 101,
+          "rank": 102,
           "rank_letter": "",
           "is_alt": false
         },
@@ -1047,17 +1231,25 @@
           "name": "Rem",
           "series": "Re:ZERO -Starting Life in Another World-",
           "rarity": 8,
-          "rank": 41,
+          "rank": 42,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Taiga Aisaka",
-          "series": "Toradora!",
+          "name": "Aqua",
+          "series": "KONOSUBA -God's blessing on this wonderful world!",
           "rarity": 8,
-          "rank": 161,
+          "rank": 166,
           "rank_letter": "",
-          "is_alt": true
+          "is_alt": false
+        },
+        {
+          "name": "Ui Shigure",
+          "series": "Holo no Graffiti",
+          "rarity": 1,
+          "rank": 19490,
+          "rank_letter": "",
+          "is_alt": false
         }
       ]
     },
@@ -1066,42 +1258,74 @@
       "pid": "ca719151-cfa0-4cc4-974c-4d4901b1a6b0",
       "items": [
         {
-          "name": "Frieren",
-          "series": "Frieren: Beyond Journey's End",
-          "rarity": 8,
-          "rank": 15,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Yasushi Takagi",
-          "series": "NANA",
-          "rarity": 6,
-          "rank": 706,
-          "rank_letter": "",
-          "is_alt": true
-        },
-        {
           "name": "Maomao",
           "series": "The Apothecary Diaries",
           "rarity": 8,
-          "rank": 14,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Rei Kiriyama",
-          "series": "March comes in like a lion",
-          "rarity": 7,
-          "rank": 234,
+          "rank": 11,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Lucy Heartfilia",
-          "series": "Fairy Tail",
+          "name": "Marin Kitagawa",
+          "series": "My Dress-Up Darling",
+          "rarity": 8,
+          "rank": 33,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Yor Forger",
+          "series": "SPY x FAMILY",
+          "rarity": 8,
+          "rank": 59,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Hina Chouno",
+          "series": "Blue Box",
+          "rarity": 8,
+          "rank": 197,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Elaina",
+          "series": "Wandering Witch: The Journey of Elaina",
           "rarity": 7,
-          "rank": 365,
+          "rank": 281,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Xiaoshi Cheng",
+          "series": "Link Click",
+          "rarity": 8,
+          "rank": 421,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Guang Lu",
+          "series": "Link Click",
+          "rarity": 7,
+          "rank": 461,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Reinhard von Lohengramm",
+          "series": "Legend of the Galactic Heroes",
+          "rarity": 6,
+          "rank": 730,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Chihaya Ayase",
+          "series": "Chihayafuru",
+          "rarity": 7,
+          "rank": 765,
           "rank_letter": "",
           "is_alt": true
         }
@@ -1110,64 +1334,7 @@
     {
       "name": "Tyler",
       "pid": "f77d2e61-21f5-4d1c-9775-65d7dc43446f",
-      "items": [
-        {
-          "name": "Baby 5",
-          "series": "ONE PIECE",
-          "rarity": 3,
-          "rank": 6106,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Violet",
-          "series": "ONE PIECE",
-          "rarity": 3,
-          "rank": 5456,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Kalifa",
-          "series": "ONE PIECE",
-          "rarity": 2,
-          "rank": 8137,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Paulie",
-          "series": "ONE PIECE",
-          "rarity": 3,
-          "rank": 5877,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Kyros",
-          "series": "ONE PIECE",
-          "rarity": 3,
-          "rank": 5684,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Kaku",
-          "series": "ONE PIECE",
-          "rarity": 3,
-          "rank": 5950,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Nekomamushi",
-          "series": "ONE PIECE",
-          "rarity": 2,
-          "rank": 7368,
-          "rank_letter": "",
-          "is_alt": false
-        }
-      ]
+      "items": []
     },
     {
       "name": "Brody",
@@ -1177,7 +1344,7 @@
           "name": "Kurisu Makise",
           "series": "Steins;Gate",
           "rarity": 8,
-          "rank": 16,
+          "rank": 17,
           "rank_letter": "",
           "is_alt": false
         },
@@ -1185,31 +1352,31 @@
           "name": "Marin Kitagawa",
           "series": "My Dress-Up Darling",
           "rarity": 8,
-          "rank": 36,
+          "rank": 33,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Shouko Komi",
-          "series": "Komi Can't Communicate",
+          "name": "Kakashi Hatake",
+          "series": "Naruto",
           "rarity": 8,
-          "rank": 178,
+          "rank": 30,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Nijika Ijichi",
-          "series": "BOCCHI THE ROCK!",
-          "rarity": 7,
-          "rank": 210,
+          "name": "Simon",
+          "series": "Gurren Lagann",
+          "rarity": 8,
+          "rank": 164,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Riyou Reaper",
-          "series": "Gachiakuta",
-          "rarity": 6,
-          "rank": 738,
+          "name": "Kittan Bachika",
+          "series": "Gurren Lagann",
+          "rarity": 4,
+          "rank": 2137,
           "rank_letter": "",
           "is_alt": false
         }
@@ -1220,142 +1387,871 @@
       "pid": "1c23f9bf-fc4e-485d-b67e-47d2e3caeab1",
       "items": [
         {
-          "name": "Hitagi Senjougahara",
-          "series": "Monogatari Series",
+          "name": "Megumin",
+          "series": "KONOSUBA -God's blessing on this wonderful world!",
           "rarity": 8,
-          "rank": 60,
+          "rank": 39,
           "rank_letter": "",
           "is_alt": false
-        },
-        {
-          "name": "Nadeshiko Kagamihara",
-          "series": "Laid-Back Camp",
-          "rarity": 6,
-          "rank": 555,
-          "rank_letter": "",
-          "is_alt": true
-        },
-        {
-          "name": "Hitagi Senjougahara",
-          "series": "Monogatari Series",
-          "rarity": 8,
-          "rank": 60,
-          "rank_letter": "",
-          "is_alt": true
         },
         {
           "name": "Kaguya Shinomiya",
           "series": "Kaguya-sama: Love is War",
           "rarity": 8,
-          "rank": 30,
+          "rank": 26,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Ai Hayasaka",
-          "series": "Kaguya-sama: Love is War",
-          "rarity": 8,
-          "rank": 109,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Yotsugi Ononoki",
+          "name": "Hitagi Senjougahara",
           "series": "Monogatari Series",
-          "rarity": 7,
-          "rank": 461,
+          "rarity": 8,
+          "rank": 52,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Hisoka Morow",
+          "series": "Hunter x Hunter",
+          "rarity": 8,
+          "rank": 76,
           "rank_letter": "",
           "is_alt": true
         },
         {
-          "name": "Tooru Oikawa",
-          "series": "HAIKYU!!",
-          "rarity": 8,
-          "rank": 143,
+          "name": "Sodachi Oikura",
+          "series": "Monogatari Series",
+          "rarity": 6,
+          "rank": 953,
           "rank_letter": "",
           "is_alt": true
+        },
+        {
+          "name": "Hina Chouno",
+          "series": "Blue Box",
+          "rarity": 8,
+          "rank": 197,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Yor Forger",
+          "series": "SPY x FAMILY",
+          "rarity": 8,
+          "rank": 59,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Maomao",
+          "series": "The Apothecary Diaries",
+          "rarity": 8,
+          "rank": 11,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Miku Nakano",
+          "series": "The Quintessential Quintuplets",
+          "rarity": 8,
+          "rank": 102,
+          "rank_letter": "",
+          "is_alt": false
         }
       ]
     },
     {
       "name": "Fishy",
       "pid": "54bddd35-8253-4e2c-9b43-26e0645e3068",
-      "items": [
-        {
-          "name": "Chopper Tony Tony",
-          "series": "ONE PIECE",
-          "rarity": 8,
-          "rank": 150,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Faputa",
-          "series": "Made in Abyss",
-          "rarity": 6,
-          "rank": 1062,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Benimaru",
-          "series": "That Time I Got Reincarnated as a Slime",
-          "rarity": 6,
-          "rank": 822,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Koro-sensei",
-          "series": "Assassination Classroom",
-          "rarity": 8,
-          "rank": 131,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Washimi",
-          "series": "Aggretsuko",
-          "rarity": 3,
-          "rank": 6011,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Nanachi",
-          "series": "Made in Abyss",
-          "rarity": 7,
-          "rank": 252,
-          "rank_letter": "",
-          "is_alt": false
-        },
-        {
-          "name": "Kuro",
-          "series": "Blue Exorcist",
-          "rarity": 5,
-          "rank": 1776,
-          "rank_letter": "",
-          "is_alt": false
-        }
-      ]
+      "items": []
     },
     {
       "name": "Marvin",
       "pid": "11540d0d-7ad1-4f32-b3f7-4a4f8ff6d893",
       "items": [
         {
-          "name": "Ken Kaneki",
-          "series": "Tokyo Ghoul",
+          "name": "Miku Nakano",
+          "series": "The Quintessential Quintuplets",
           "rarity": 8,
-          "rank": 10,
+          "rank": 102,
           "rank_letter": "",
           "is_alt": false
         },
         {
-          "name": "Miku Nakano",
-          "series": "The Quintessential Quintuplets",
+          "name": "Momo Ayase",
+          "series": "DAN DA DAN",
           "rarity": 8,
-          "rank": 101,
+          "rank": 178,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Touka Kirishima",
+          "series": "Tokyo Ghoul",
+          "rarity": 8,
+          "rank": 160,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Itachi Uchiha",
+          "series": "Naruto",
+          "rarity": 8,
+          "rank": 24,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Kakashi Hatake",
+          "series": "Naruto",
+          "rarity": 8,
+          "rank": 30,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Naruto Uzumaki",
+          "series": "Naruto",
+          "rarity": 8,
+          "rank": 35,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Sasuke Uchiha",
+          "series": "Naruto",
+          "rarity": 8,
+          "rank": 88,
+          "rank_letter": "",
+          "is_alt": false
+        }
+      ]
+    },
+    {
+      "name": "Horbiko",
+      "pid": "0ea78419-d663-4439-a918-c6086956cfc2",
+      "items": [
+        {
+          "name": "Elaina",
+          "series": "Wandering Witch: The Journey of Elaina",
+          "rarity": 7,
+          "rank": 281,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Hisoka Morow",
+          "series": "Hunter x Hunter",
+          "rarity": 8,
+          "rank": 76,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Naruto Uzumaki",
+          "series": "Naruto",
+          "rarity": 8,
+          "rank": 35,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Hina Chouno",
+          "series": "Blue Box",
+          "rarity": 8,
+          "rank": 197,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Noelle Silva",
+          "series": "Black Clover",
+          "rarity": 7,
+          "rank": 340,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Guang Lu",
+          "series": "Link Click",
+          "rarity": 7,
+          "rank": 461,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Admire Vega",
+          "series": "Umamusume: Pretty Derby",
+          "rarity": 5,
+          "rank": 4007,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Keqing",
+          "series": "Genshin Impact",
+          "rarity": 4,
+          "rank": 3208,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Keqing",
+          "series": "Genshin Impact",
+          "rarity": 4,
+          "rank": 3208,
+          "rank_letter": "",
+          "is_alt": false
+        }
+      ]
+    },
+    {
+      "name": "CruelFives",
+      "pid": "eeb630f2-3e3e-4011-a088-b077d16ce374",
+      "items": [
+        {
+          "name": "Maomao",
+          "series": "The Apothecary Diaries",
+          "rarity": 8,
+          "rank": 11,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Estelle Bright",
+          "series": "The Legend of Heroes",
+          "rarity": 4,
+          "rank": 3253,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Renne",
+          "series": "The Legend of Heroes",
+          "rarity": 3,
+          "rank": 4378,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Maomao",
+          "series": "The Apothecary Diaries",
+          "rarity": 8,
+          "rank": 11,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Kurisu Makise",
+          "series": "Steins;Gate",
+          "rarity": 8,
+          "rank": 17,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Lloyd Bannings",
+          "series": "The Legend of Heroes",
+          "rarity": 3,
+          "rank": 6396,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Estelle Bright",
+          "series": "The Legend of Heroes",
+          "rarity": 4,
+          "rank": 3253,
+          "rank_letter": "",
+          "is_alt": true
+        }
+      ]
+    },
+    {
+      "name": "frog",
+      "pid": "85f12ac8-748a-44e1-9956-7b07ba479035",
+      "items": [
+        {
+          "name": "Yuuko Ichihara",
+          "series": "xxxHOLiC",
+          "rarity": 7,
+          "rank": 993,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Kamina",
+          "series": "Gurren Lagann",
+          "rarity": 8,
+          "rank": 137,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Kagura",
+          "series": "Gintama",
+          "rarity": 7,
+          "rank": 270,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Pink Keeper",
+          "series": "Go! Go! Loser Ranger!",
+          "rarity": 1,
+          "rank": 19445,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Xiaoshi Cheng",
+          "series": "Link Click",
+          "rarity": 8,
+          "rank": 421,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Lampo",
+          "series": "REBORN!",
+          "rarity": 1,
+          "rank": 18103,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Leeron Littner",
+          "series": "Gurren Lagann",
+          "rarity": 3,
+          "rank": 4980,
+          "rank_letter": "",
+          "is_alt": false
+        }
+      ]
+    },
+    {
+      "name": "HUEBERT",
+      "pid": "b8131454-87e3-4cb2-909b-4e9355fb6c56",
+      "items": [
+        {
+          "name": "Asta",
+          "series": "Black Clover",
+          "rarity": 8,
+          "rank": 145,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Acier Silva",
+          "series": "Black Clover",
+          "rarity": 2,
+          "rank": 12982,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Jacqueline O. Lantern Dupre",
+          "series": "Soul Eater",
+          "rarity": 1,
+          "rank": 19988,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Yuffie Kisaragi",
+          "series": "Final Fantasy VII",
+          "rarity": 3,
+          "rank": 7085,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Larxene",
+          "series": "Kingdom Hearts",
+          "rarity": 1,
+          "rank": 18076,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Zenos Galvus",
+          "series": "FINAL FANTASY XIV: Eorzea Academy",
+          "rarity": 1,
+          "rank": 14143,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Emet-Selch",
+          "series": "FINAL FANTASY XIV: Eorzea Academy",
+          "rarity": 2,
+          "rank": 7348,
+          "rank_letter": "",
+          "is_alt": false
+        }
+      ]
+    },
+    {
+      "name": "Jaycob",
+      "pid": "657ce325-8634-48ae-b780-7ea23fda5145",
+      "items": [
+        {
+          "name": "Chisato Nishikigi",
+          "series": "Lycoris Recoil",
+          "rarity": 8,
+          "rank": 186,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Nagisa Furukawa",
+          "series": "Clannad",
+          "rarity": 7,
+          "rank": 441,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Kana Arima",
+          "series": "OSHI NO KO",
+          "rarity": 8,
+          "rank": 91,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Kiyotaka Ayanokouji",
+          "series": "Classroom of the Elite",
+          "rarity": 8,
+          "rank": 49,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Aira Shiratori",
+          "series": "DAN DA DAN",
+          "rarity": 7,
+          "rank": 229,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Hikaru Kamiki",
+          "series": "OSHI NO KO",
+          "rarity": 2,
+          "rank": 8037,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Melt Narushima",
+          "series": "OSHI NO KO",
+          "rarity": 3,
+          "rank": 5809,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Akio Furukawa",
+          "series": "Clannad",
+          "rarity": 5,
+          "rank": 1348,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Taiki Himekawa",
+          "series": "OSHI NO KO",
+          "rarity": 2,
+          "rank": 12236,
+          "rank_letter": "",
+          "is_alt": false
+        }
+      ]
+    },
+    {
+      "name": "MeganMint",
+      "pid": "0140a57f-5814-4e8a-850f-588a302e417e",
+      "items": [
+        {
+          "name": "Agott Arkrome",
+          "series": "Witch Hat Atelier",
+          "rarity": 6,
+          "rank": 1016,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Maomao",
+          "series": "The Apothecary Diaries",
+          "rarity": 8,
+          "rank": 11,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Noé Archiviste",
+          "series": "The Case Study of Vanitas",
+          "rarity": 7,
+          "rank": 442,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Katarina Claes",
+          "series": "My Next Life as a Villainess: All Routes Lead to Doom!",
+          "rarity": 6,
+          "rank": 862,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Iguin",
+          "series": "Witch Hat Atelier",
+          "rarity": 2,
+          "rank": 8914,
+          "rank_letter": "",
+          "is_alt": false
+        }
+      ]
+    },
+    {
+      "name": "Nuked",
+      "pid": "55a36c4b-5d7c-41aa-8c08-a3825e8ad7a6",
+      "items": [
+        {
+          "name": "Sasuke Uchiha",
+          "series": "Naruto",
+          "rarity": 8,
+          "rank": 88,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Fuu",
+          "series": "Naruto",
+          "rarity": 1,
+          "rank": 19579,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Kisame Hoshigaki",
+          "series": "Naruto",
+          "rarity": 4,
+          "rank": 2459,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Naruto Uzumaki",
+          "series": "Naruto",
+          "rarity": 8,
+          "rank": 35,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Yagura",
+          "series": "Naruto",
+          "rarity": 2,
+          "rank": 12946,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Teuchi",
+          "series": "Naruto",
+          "rarity": 3,
+          "rank": 4925,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Muni Oonaruto",
+          "series": "D4DJ First Mix",
+          "rarity": 3,
+          "rank": 5577,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Tayuya",
+          "series": "Naruto",
+          "rarity": 3,
+          "rank": 6929,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Omoi",
+          "series": "Naruto",
+          "rarity": 2,
+          "rank": 9624,
+          "rank_letter": "",
+          "is_alt": false
+        }
+      ]
+    },
+    {
+      "name": "theb",
+      "pid": "61efb899-8ac5-448a-a7a2-d1d28cfc367c",
+      "items": [
+        {
+          "name": "Arisu Sakayanagi",
+          "series": "Classroom of the Elite",
+          "rarity": 6,
+          "rank": 990,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Shino Asada",
+          "series": "Sword Art Online",
+          "rarity": 7,
+          "rank": 337,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Kiyotaka Ayanokouji",
+          "series": "Classroom of the Elite",
+          "rarity": 8,
+          "rank": 49,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Noelle Silva",
+          "series": "Black Clover",
+          "rarity": 7,
+          "rank": 340,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Maomao",
+          "series": "The Apothecary Diaries",
+          "rarity": 8,
+          "rank": 11,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Yor Forger",
+          "series": "SPY x FAMILY",
+          "rarity": 8,
+          "rank": 59,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Kiyotaka Ayanokouji",
+          "series": "Classroom of the Elite",
+          "rarity": 8,
+          "rank": 49,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Ram",
+          "series": "Re:ZERO -Starting Life in Another World-",
+          "rarity": 7,
+          "rank": 377,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Hisoka Morow",
+          "series": "Hunter x Hunter",
+          "rarity": 8,
+          "rank": 76,
+          "rank_letter": "",
+          "is_alt": true
+        }
+      ]
+    },
+    {
+      "name": "tmbo",
+      "pid": "ad4c95f5-c0f6-43cb-ab2c-f9f39e32246d",
+      "items": [
+        {
+          "name": "Il Dottore",
+          "series": "Genshin Impact",
+          "rarity": 2,
+          "rank": 7149,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Cyno",
+          "series": "Genshin Impact",
+          "rarity": 3,
+          "rank": 6480,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Yor Forger",
+          "series": "SPY x FAMILY",
+          "rarity": 8,
+          "rank": 59,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "He Shen",
+          "series": "Genshin Impact",
+          "rarity": 1,
+          "rank": 19105,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Keqing",
+          "series": "Genshin Impact",
+          "rarity": 4,
+          "rank": 3208,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Scaramouche",
+          "series": "Genshin Impact",
+          "rarity": 2,
+          "rank": 7120,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Tao Hu",
+          "series": "Genshin Impact",
+          "rarity": 6,
+          "rank": 1073,
+          "rank_letter": "",
+          "is_alt": false
+        }
+      ]
+    },
+    {
+      "name": "ShAydenelley",
+      "pid": "534f2fd5-9632-495c-8e17-64207af09aea",
+      "items": [
+        {
+          "name": "Emilia",
+          "series": "Re:ZERO -Starting Life in Another World-",
+          "rarity": 8,
+          "rank": 6,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Hitori Gotou",
+          "series": "BOCCHI THE ROCK!",
+          "rarity": 8,
+          "rank": 78,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Kurumi Tokisaki",
+          "series": "Date A Live",
+          "rarity": 8,
+          "rank": 169,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Marin Kitagawa",
+          "series": "My Dress-Up Darling",
+          "rarity": 8,
+          "rank": 33,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Rimuru Tempest",
+          "series": "That Time I Got Reincarnated as a Slime",
+          "rarity": 8,
+          "rank": 75,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Watermelon Tourmaline",
+          "series": "Land of the Lustrous",
+          "rarity": 1,
+          "rank": 19274,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Tooka Yatogami",
+          "series": "Date A Live",
+          "rarity": 6,
+          "rank": 619,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Katarina Claes",
+          "series": "My Next Life as a Villainess: All Routes Lead to Doom!",
+          "rarity": 6,
+          "rank": 862,
+          "rank_letter": "",
+          "is_alt": true
+        },
+        {
+          "name": "Karyl",
+          "series": "Princess Connect! Re:Dive",
+          "rarity": 5,
+          "rank": 1306,
+          "rank_letter": "",
+          "is_alt": true
+        }
+      ]
+    },
+    {
+      "name": "DjTalica",
+      "pid": "fcc9c9bc-0903-4295-aafa-809276cd05b2",
+      "items": [
+        {
+          "name": "Ningyoutsukai",
+          "series": "Fire Force",
+          "rarity": 1,
+          "rank": 19755,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Jacqueline O. Lantern Dupre",
+          "series": "Soul Eater",
+          "rarity": 1,
+          "rank": 19988,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Mahiro Oyama",
+          "series": "ONIMAI: I'm Now Your Sister!",
+          "rarity": 6,
+          "rank": 1099,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Vivi Kikirara",
+          "series": "Holo no Graffiti",
+          "rarity": 1,
+          "rank": 18736,
+          "rank_letter": "",
+          "is_alt": false
+        },
+        {
+          "name": "Ao Hiodoshi",
+          "series": "Holo no Graffiti",
+          "rarity": 1,
+          "rank": 19893,
           "rank_letter": "",
           "is_alt": false
         }

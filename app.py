@@ -397,11 +397,21 @@ def load_players() -> Dict[str, str]:
     return {}
 
 
-def load_cached_stats() -> Tuple[List[Dict], str]:
-    """Loads previously saved stats so the page loads instantly with zero wait."""
-    if os.path.exists(CACHE_FILE):
+RUNTIME_CACHE_DIR = os.path.join("/tmp", "takara_cache")
+
+
+def _load_json_cache(repo_path: str, filename: str) -> Tuple[List[Dict], str]:
+    runtime_path = os.path.join(RUNTIME_CACHE_DIR, filename)
+    candidates = []
+    for p in (runtime_path, repo_path):
+        if os.path.exists(p):
+            try:
+                candidates.append((os.path.getmtime(p), p))
+            except Exception:
+                pass
+    for _, path in sorted(candidates, reverse=True):
         try:
-            with open(CACHE_FILE, "r", encoding="utf-8") as f:
+            with open(path, "r", encoding="utf-8") as f:
                 obj = json.load(f)
                 return obj.get("data", []), obj.get("updated_time", "Unknown")
         except Exception:
@@ -409,56 +419,45 @@ def load_cached_stats() -> Tuple[List[Dict], str]:
     return [], "Never (Click Refresh)"
 
 
-def save_cached_stats(data: List[Dict], updated_time: str) -> None:
+def _save_json_cache(filename: str, data: List[Dict], updated_time: str) -> None:
     try:
-        with open(CACHE_FILE, "w", encoding="utf-8") as f:
+        os.makedirs(RUNTIME_CACHE_DIR, exist_ok=True)
+        runtime_path = os.path.join(RUNTIME_CACHE_DIR, filename)
+        with open(runtime_path, "w", encoding="utf-8") as f:
             json.dump({"updated_time": updated_time, "data": data}, f, indent=2, ensure_ascii=False)
     except Exception:
         pass
+
+
+def load_cached_stats() -> Tuple[List[Dict], str]:
+    """Loads previously saved stats so the page loads instantly with zero wait."""
+    return _load_json_cache(CACHE_FILE, "cached_stats.json")
+
+
+def save_cached_stats(data: List[Dict], updated_time: str) -> None:
+    _save_json_cache("cached_stats.json", data, updated_time)
 
 
 WISHLIST_CACHE_FILE = os.path.join(os.path.dirname(__file__), "cached_wishlists.json")
 
 
 def load_cached_wishlists() -> Tuple[List[Dict], str]:
-    if os.path.exists(WISHLIST_CACHE_FILE):
-        try:
-            with open(WISHLIST_CACHE_FILE, "r", encoding="utf-8") as f:
-                obj = json.load(f)
-                return obj.get("data", []), obj.get("updated_time", "Unknown")
-        except Exception:
-            pass
-    return [], "Never (Click Refresh)"
+    return _load_json_cache(WISHLIST_CACHE_FILE, "cached_wishlists.json")
 
 
 def save_cached_wishlists(data: List[Dict], updated_time: str) -> None:
-    try:
-        with open(WISHLIST_CACHE_FILE, "w", encoding="utf-8") as f:
-            json.dump({"updated_time": updated_time, "data": data}, f, indent=2, ensure_ascii=False)
-    except Exception:
-        pass
+    _save_json_cache("cached_wishlists.json", data, updated_time)
 
 
 SERIES_CACHE_FILE = os.path.join(os.path.dirname(__file__), "cached_series.json")
 
 
 def load_cached_series() -> Tuple[List[Dict], str]:
-    if os.path.exists(SERIES_CACHE_FILE):
-        try:
-            with open(SERIES_CACHE_FILE, "r", encoding="utf-8") as f:
-                obj = json.load(f)
-                return obj.get("data", []), obj.get("updated_time", "Unknown")
-        except Exception:
-            pass
-    return [], "Never (Click Refresh)"
+    return _load_json_cache(SERIES_CACHE_FILE, "cached_series.json")
 
 
 def save_cached_series(data: List[Dict], updated_time: str) -> None:
-    try:
-        with open(SERIES_CACHE_FILE, "w", encoding="utf-8") as f:
-            json.dump({"updated_time": updated_time, "data": data}, f, indent=2, ensure_ascii=False)
-    except Exception:
-        pass
+    _save_json_cache("cached_series.json", data, updated_time)
 
 
 def extract_player_id(identifier: str) -> str:
@@ -603,6 +602,8 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
     days_played = int(re.sub(r"\s+", "", m_days_played.group(1))) if m_days_played else None
 
     m_xp = re.search(r">([\d\s\u00a0\u202f]+)\s*XP</div>", html)
+    if not m_xp:
+        m_xp = re.search(r'"children":"([\d\s\u00a0\u202f]+)\s*XP"', html.replace('\\"', '"'))
     xp = int(re.sub(r"\s+", "", m_xp.group(1))) if m_xp else None
 
     crown_pity_hits = None
@@ -889,11 +890,13 @@ def refresh_all_data(
     items = list(players_dict.items())
     total = len(items) if items else 1
 
-    prev_stats = {p["name"]: p for p in (prev_stats_list if prev_stats_list is not None else load_cached_stats()[0])}
+    prev_stats_list_loaded, prev_time_loaded = load_cached_stats()
+    prev_stats = {p["name"]: p for p in (prev_stats_list if prev_stats_list is not None else prev_stats_list_loaded)}
     prev_wl = {p["name"]: p for p in (prev_wl_list if prev_wl_list is not None else load_cached_wishlists()[0])}
     prev_ser = {p["name"]: p for p in (prev_ser_list if prev_ser_list is not None else load_cached_series()[0])}
 
     stats_res, wl_res, ser_res = [], [], []
+    stats_ok_count = 0
     progress_bar = st.progress(0, text="Connecting to Takara Cards...") if show_progress else None
 
     with ThreadPoolExecutor(max_workers=2) as executor:
@@ -905,6 +908,7 @@ def refresh_all_data(
                 or st_r.get("alt_boosters") is not None
             ):
                 stats_res.append(st_r)
+                stats_ok_count += 1
             elif pname in prev_stats:
                 stats_res.append(prev_stats[pname])
 
@@ -930,9 +934,12 @@ def refresh_all_data(
     if progress_bar is not None:
         progress_bar.empty()
 
-    now_toronto = datetime.datetime.now(TORONTO_TZ)
-    month_name = now_toronto.strftime("%b").lower()
-    updated_str = f"{month_name} {now_toronto.day} {now_toronto.year} at {now_toronto.strftime('%I:%M %p')} ET"
+    if stats_ok_count > 0:
+        now_toronto = datetime.datetime.now(TORONTO_TZ)
+        month_name = now_toronto.strftime("%b").lower()
+        updated_str = f"{month_name} {now_toronto.day} {now_toronto.year} at {now_toronto.strftime('%I:%M %p')} ET"
+    else:
+        updated_str = prev_time_loaded
 
     save_cached_stats(stats_res, updated_str)
     save_cached_wishlists(wl_res, updated_str)

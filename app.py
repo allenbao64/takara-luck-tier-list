@@ -513,7 +513,8 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
             "User-Agent": (
                 "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                 "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-            )
+            ),
+            "Accept-Language": "fr-FR,fr;q=0.9",
         },
     )
 
@@ -601,10 +602,10 @@ def fetch_single_player(name_and_raw_id: Tuple[str, str]) -> Dict:
     m_days_played = re.search(r">([\d\s\u00a0\u202f]+)\s+jours?\s+de\s+jeu</p>", html)
     days_played = int(re.sub(r"\s+", "", m_days_played.group(1))) if m_days_played else None
 
-    m_xp = re.search(r">([\d\s\u00a0\u202f]+)\s*XP</div>", html)
+    m_xp = re.search(r">([\d,\s\u00a0\u202f]+)\s*XP</div>", html)
     if not m_xp:
-        m_xp = re.search(r'"children":"([\d\s\u00a0\u202f]+)\s*XP"', html.replace('\\"', '"'))
-    xp = int(re.sub(r"\s+", "", m_xp.group(1))) if m_xp else None
+        m_xp = re.search(r'"children":"([\d,\s\u00a0\u202f]+)\s*XP"', html.replace('\\"', '"'))
+    xp = int(re.sub(r"[^\d]", "", m_xp.group(1))) if m_xp else None
 
     crown_pity_hits = None
     crown_pity_count = None
@@ -672,7 +673,8 @@ def _fetch_url_with_retries(url: str) -> Optional[str]:
             "User-Agent": (
                 "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                 "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-            )
+            ),
+            "Accept-Language": "fr-FR,fr;q=0.9",
         },
     )
     for attempt in range(5):
@@ -1695,7 +1697,8 @@ def search_single_player_cards(args: Tuple[str, str, str]) -> Dict:
             "User-Agent": (
                 "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                 "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-            )
+            ),
+            "Accept-Language": "fr-FR,fr;q=0.9",
         },
     )
     try:
